@@ -1,0 +1,78 @@
+@php
+    $isModule = fn (string $name): bool => request()->routeIs('kepsek.module') && request()->route('module') === $name;
+@endphp
+
+<p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+    Menu Kepala Sekolah
+</p>
+
+<a
+    href="{{ route('kepsek.dashboard') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.dashboard') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Dashboard</span>
+</a>
+
+<a
+    href="{{ route('kepsek.module', 'data-pegawai') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('data-pegawai') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Data Pegawai</span>
+</a>
+
+<p class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+    Program &amp; Jadwal
+</p>
+
+<a
+    href="{{ route('kepsek.module', 'jadwal-supervisi') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('jadwal-supervisi') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Jadwal Supervisi</span>
+</a>
+
+<a
+    href="{{ route('kepsek.module', 'penugasan') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('penugasan') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Penugasan</span>
+</a>
+
+<p class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+    Supervisi &amp; Audit
+</p>
+
+<a
+    href="{{ route('kepsek.module', 'pelaksanaan-supel') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('pelaksanaan-supel') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Pelaksanaan Supel</span>
+</a>
+
+<a
+    href="{{ route('kepsek.module', 'dokumen-guru') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('dokumen-guru') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Dokumen Guru</span>
+</a>
+
+<a
+    href="{{ route('kepsek.anekdot.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.anekdot.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Catatan Anekdot</span>
+</a>
+
+<a
+    href="{{ route('kepsek.module', 'rekap-laporan') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('rekap-laporan') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Rekap &amp; Laporan</span>
+</a>
+
+<a
+    href="{{ route('kepsek.module', 'arsip') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('arsip') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Arsip</span>
+</a>

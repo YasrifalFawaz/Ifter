@@ -35,8 +35,15 @@
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($modules as $slug => $item)
+                    @php
+                        $moduleUrl = match ($slug) {
+                            'jurnal-harian' => route('guru.jurnal-harian.index'),
+                            'anekdot' => route('guru.anekdot.index'),
+                            default => route('guru.module', $slug),
+                        };
+                    @endphp
                     <a
-                        href="{{ $slug === 'anekdot' ? route('guru.anekdot.index') : route('guru.module', $slug) }}"
+                        href="{{ $moduleUrl }}"
                         class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-school-navy/40 hover:shadow-sm"
                     >
                         <div>

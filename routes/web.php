@@ -4,6 +4,8 @@ use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Guru\CatatanAnekdotController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
+use App\Http\Controllers\Guru\JurnalHarianController;
+use App\Http\Controllers\Kepsek\AuditTrailController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\SettingsController;
@@ -29,7 +31,12 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('role:kepsek')
         ->group(function (): void {
             Route::get('/dashboard', [KepsekDashboardController::class, 'index'])->name('dashboard');
-            Route::get('/anekdot', [KepsekCatatanAnekdotController::class, 'index'])->name('anekdot.index');
+            Route::get('/anekdot', [KepsekCatatanAnekdotController::class, 'index'])
+                ->middleware('permission:anekdot.view_all')
+                ->name('anekdot.index');
+            Route::get('/audit-trail', [AuditTrailController::class, 'index'])
+                ->middleware('permission:audit_trail.view')
+                ->name('audit-trail.index');
             Route::get('/{module}', [KepsekDashboardController::class, 'module'])->name('module');
         });
 
@@ -38,6 +45,10 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('role:guru')
         ->group(function (): void {
             Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/jurnal-harian', [JurnalHarianController::class, 'index'])->name('jurnal-harian.index');
+            Route::post('/jurnal-harian', [JurnalHarianController::class, 'store'])->name('jurnal-harian.store');
+            Route::put('/jurnal-harian/{jurnalHarianGuru}', [JurnalHarianController::class, 'update'])->name('jurnal-harian.update');
+            Route::delete('/jurnal-harian/{jurnalHarianGuru}', [JurnalHarianController::class, 'destroy'])->name('jurnal-harian.destroy');
             Route::get('/anekdot', [CatatanAnekdotController::class, 'index'])->name('anekdot.index');
             Route::post('/anekdot', [CatatanAnekdotController::class, 'store'])->name('anekdot.store');
             Route::delete('/anekdot/{catatanAnekdot}', [CatatanAnekdotController::class, 'destroy'])->name('anekdot.destroy');

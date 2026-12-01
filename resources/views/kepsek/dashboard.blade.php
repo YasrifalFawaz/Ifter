@@ -35,8 +35,15 @@
 
             <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($modules as $slug => $item)
+                    @php
+                        $moduleUrl = match ($slug) {
+                            'anekdot' => route('kepsek.anekdot.index'),
+                            'audit-trail' => route('kepsek.audit-trail.index'),
+                            default => route('kepsek.module', $slug),
+                        };
+                    @endphp
                     <a
-                        href="{{ $slug === 'anekdot' ? route('kepsek.anekdot.index') : route('kepsek.module', $slug) }}"
+                        href="{{ $moduleUrl }}"
                         class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-school-navy/40 hover:shadow-sm"
                     >
                         <div>

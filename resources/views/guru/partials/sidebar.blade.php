@@ -14,8 +14,8 @@
 </a>
 
 <a
-    href="{{ route('guru.module', 'jurnal-harian') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('jurnal-harian') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('guru.jurnal-harian.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('guru.jurnal-harian.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Jurnal Harian</span>
 </a>

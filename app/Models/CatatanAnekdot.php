@@ -25,6 +25,8 @@ class CatatanAnekdot extends Model
     {
         return [
             'tanggal' => 'date',
+            'uraian_kejadian' => 'encrypted',
+            'tindak_lanjut' => 'encrypted',
         ];
     }
 

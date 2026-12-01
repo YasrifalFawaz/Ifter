@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\AuditLog;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -75,6 +76,7 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            AuditLog::record('auth.login_failed', actorNuptk: $credentials['nuptk']);
 
             throw ValidationException::withMessages([
                 'nuptk' => 'NUPTK atau kata sandi yang Anda masukkan tidak sesuai.',

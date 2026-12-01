@@ -82,6 +82,11 @@ class DashboardController extends Controller
                 'category' => 'Pengarsipan',
                 'description' => 'Penyimpanan terstruktur seluruh dokumen audit yang telah selesai per semester dan tahun ajaran.',
             ],
+            'audit-trail' => [
+                'title' => 'Audit Trail',
+                'category' => 'Keamanan & Audit',
+                'description' => 'Catatan aktivitas permanen (login, gagal login, perubahan kata sandi, dan aksi data sensitif).',
+            ],
         ];
     }
 }

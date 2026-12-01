@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,6 +33,8 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        AuditLog::record('auth.login', $request->user());
+
         return redirect()->intended(
             route($request->user()->role->dashboardRoute(), absolute: false),
         );
@@ -42,6 +45,10 @@ class LoginController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        if ($user = $request->user()) {
+            AuditLog::record('auth.logout', $user, actor: $user);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

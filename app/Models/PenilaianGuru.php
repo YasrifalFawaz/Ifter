@@ -28,6 +28,7 @@ class PenilaianGuru extends Model
             'nilai_kbm' => 'decimal:2',
             'nilai_kehadiran' => 'decimal:2',
             'nilai_tambahan' => 'decimal:2',
+            'catatan_kepsek' => 'encrypted',
         ];
     }
 

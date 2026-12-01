@@ -17,6 +17,18 @@ class PenugasanKegiatan extends Model
     protected $table = 'penugasan_kegiatan';
 
     /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'feedback_kepsek' => 'encrypted',
+        ];
+    }
+
+    /**
      * Get the user who received the assignment.
      *
      * @return BelongsTo<User, $this>

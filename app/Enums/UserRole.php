@@ -31,4 +31,35 @@ enum UserRole: string
             self::Staff => 'staff.dashboard',
         };
     }
+
+    /**
+     * Get the RBAC permissions granted to this role.
+     *
+     * @return list<Permission>
+     */
+    public function permissions(): array
+    {
+        return match ($this) {
+            self::Kepsek => [
+                Permission::ManageUsers,
+                Permission::ManageSupervisi,
+                Permission::ViewAllDocuments,
+                Permission::ManageAssignments,
+                Permission::ViewAllAnekdot,
+                Permission::ViewAuditTrail,
+            ],
+            self::Guru => [
+                Permission::CreateJurnalHarian,
+                Permission::UploadBahanAjar,
+                Permission::CreateCatatanAnekdot,
+                Permission::ViewOwnPenilaian,
+                Permission::SubmitPenugasanBukti,
+                Permission::SubmitRekapKehadiran,
+            ],
+            self::Staff => [
+                Permission::SubmitPenugasanBukti,
+                Permission::SubmitRekapKehadiran,
+            ],
+        };
+    }
 }

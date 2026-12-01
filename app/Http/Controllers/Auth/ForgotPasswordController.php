@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ForgotPasswordController extends Controller
@@ -18,7 +22,9 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Handle a password reset request by NUPTK.
+     * Handle a password reset request by NUPTK with rate limiting.
+     *
+     * @throws ValidationException
      */
     public function store(Request $request): RedirectResponse
     {
@@ -33,6 +39,18 @@ class ForgotPasswordController extends Controller
         );
 
         $nuptk = trim($validated['nuptk']);
+        $throttleKey = 'forgot-password|'.Str::lower($nuptk).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            throw ValidationException::withMessages([
+                'nuptk' => "Terlalu banyak permintaan reset. Silakan coba lagi dalam {$seconds} detik.",
+            ]);
+        }
+
+        RateLimiter::hit($throttleKey, 60);
+        AuditLog::record('auth.password_reset_requested', actorNuptk: $nuptk);
 
         return redirect()
             ->route('password.request')

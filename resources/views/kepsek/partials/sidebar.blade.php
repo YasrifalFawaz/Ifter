@@ -76,3 +76,10 @@
 >
     <span>Arsip</span>
 </a>
+
+<a
+    href="{{ route('kepsek.audit-trail.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.audit-trail.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Audit Trail</span>
+</a>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\CatatanAnekdot;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -54,7 +55,17 @@ class CatatanAnekdotController extends Controller
             ],
         );
 
-        $request->user()->catatanAnekdot()->create($validated);
+        $record = $request->user()->catatanAnekdot()->create($validated);
+
+        AuditLog::record(
+            action: 'catatan_anekdot.created',
+            auditable: $record,
+            newValues: [
+                'nama_siswa' => $record->nama_siswa,
+                'kelas' => $record->kelas,
+                'tanggal' => $record->tanggal->toDateString(),
+            ],
+        );
 
         return redirect()
             ->route('guru.anekdot.index')
@@ -67,6 +78,16 @@ class CatatanAnekdotController extends Controller
     public function destroy(CatatanAnekdot $catatanAnekdot): RedirectResponse
     {
         Gate::authorize('delete', $catatanAnekdot);
+
+        AuditLog::record(
+            action: 'catatan_anekdot.deleted',
+            auditable: $catatanAnekdot,
+            oldValues: [
+                'nama_siswa' => $catatanAnekdot->nama_siswa,
+                'kelas' => $catatanAnekdot->kelas,
+                'tanggal' => $catatanAnekdot->tanggal->toDateString(),
+            ],
+        );
 
         $catatanAnekdot->delete();
 

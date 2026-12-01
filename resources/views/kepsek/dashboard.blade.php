@@ -47,6 +47,8 @@
                     @php
                         $moduleUrl = match ($slug) {
                             'data-pegawai' => route('pegawai.index'),
+                            'jadwal-supervisi' => route('jadwal-supervisi.index'),
+                            'penugasan' => route('penugasan.index'),
                             'anekdot' => route('kepsek.anekdot.index'),
                             default => route('kepsek.module', $slug),
                         };

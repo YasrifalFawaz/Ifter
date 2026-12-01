@@ -5,10 +5,12 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Guru\CatatanAnekdotController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\JurnalHarianController;
+use App\Http\Controllers\JadwalSupervisiController;
 use App\Http\Controllers\Kepsek\AuditTrailController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\PegawaiController;
+use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -36,6 +38,28 @@ Route::middleware('auth')->group(function (): void {
             Route::post('/', 'store')->name('store');
             Route::put('/{user}', 'update')->name('update');
             Route::delete('/{user}', 'destroy')->name('destroy');
+        });
+
+    Route::prefix('jadwal-supervisi')
+        ->name('jadwal-supervisi.')
+        ->middleware('role:kepsek')
+        ->controller(JadwalSupervisiController::class)
+        ->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{jadwalSupervisi}', 'update')->name('update');
+            Route::delete('/{jadwalSupervisi}', 'destroy')->name('destroy');
+        });
+
+    Route::prefix('penugasan')
+        ->name('penugasan.')
+        ->middleware('role:kepsek')
+        ->controller(PenugasanController::class)
+        ->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{penugasan}', 'update')->name('update');
+            Route::delete('/{penugasan}', 'destroy')->name('destroy');
         });
 
     Route::prefix('kepsek')

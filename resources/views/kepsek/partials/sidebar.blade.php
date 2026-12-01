@@ -25,15 +25,15 @@
 </p>
 
 <a
-    href="{{ route('kepsek.module', 'jadwal-supervisi') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('jadwal-supervisi') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('jadwal-supervisi.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('jadwal-supervisi.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Jadwal Supervisi</span>
 </a>
 
 <a
-    href="{{ route('kepsek.module', 'penugasan') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('penugasan') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('penugasan.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('penugasan.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Penugasan</span>
 </a>

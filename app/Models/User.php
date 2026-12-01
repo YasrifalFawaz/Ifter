@@ -33,6 +33,76 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the daily journal entries created by this teacher.
+     *
+     * @return HasMany<JurnalHarianGuru, $this>
+     */
+    public function jurnalHarian(): HasMany
+    {
+        return $this->hasMany(JurnalHarianGuru::class, 'guru_id');
+    }
+
+    /**
+     * Get the teaching materials uploaded by this teacher.
+     *
+     * @return HasMany<BahanAjar, $this>
+     */
+    public function bahanAjar(): HasMany
+    {
+        return $this->hasMany(BahanAjar::class, 'guru_id');
+    }
+
+    /**
+     * Get the supervision schedules for this teacher.
+     *
+     * @return HasMany<JadwalSupervisi, $this>
+     */
+    public function jadwalSupervisi(): HasMany
+    {
+        return $this->hasMany(JadwalSupervisi::class, 'guru_id');
+    }
+
+    /**
+     * Get the formal evaluations for this teacher.
+     *
+     * @return HasMany<PenilaianGuru, $this>
+     */
+    public function penilaianGuru(): HasMany
+    {
+        return $this->hasMany(PenilaianGuru::class, 'guru_id');
+    }
+
+    /**
+     * Get the assignments received by this user.
+     *
+     * @return HasMany<PenugasanKegiatan, $this>
+     */
+    public function penugasanDiterima(): HasMany
+    {
+        return $this->hasMany(PenugasanKegiatan::class, 'penerima_id');
+    }
+
+    /**
+     * Get the assignments given by this user.
+     *
+     * @return HasMany<PenugasanKegiatan, $this>
+     */
+    public function penugasanDiberikan(): HasMany
+    {
+        return $this->hasMany(PenugasanKegiatan::class, 'pemberi_id');
+    }
+
+    /**
+     * Get the monthly attendance summaries submitted by this user.
+     *
+     * @return HasMany<RekapKehadiran, $this>
+     */
+    public function rekapKehadiran(): HasMany
+    {
+        return $this->hasMany(RekapKehadiran::class, 'user_id');
+    }
+
+    /**
      * Get the anecdotal records created by this teacher.
      *
      * @return HasMany<CatatanAnekdot, $this>

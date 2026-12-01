@@ -44,6 +44,15 @@
                     @endphp
                     <a
                         href="{{ $moduleUrl }}"
+                    @php
+                        $moduleUrl = match ($slug) {
+                            'data-pegawai' => route('pegawai.index'),
+                            'anekdot' => route('kepsek.anekdot.index'),
+                            default => route('kepsek.module', $slug),
+                        };
+                    @endphp
+                    <a
+                        href="{{ $moduleUrl }}"
                         class="group flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs transition hover:border-school-navy/40 hover:shadow-sm"
                     >
                         <div>

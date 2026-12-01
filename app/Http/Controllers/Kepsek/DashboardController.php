@@ -45,7 +45,7 @@ class DashboardController extends Controller
             'data-pegawai' => [
                 'title' => 'Data Pegawai',
                 'category' => 'Manajemen Akun',
-                'description' => 'Manajemen CRUD data pegawai (nama, NUPTK, email, password) dan pengaturan role (maksimal 15 akun).',
+                'description' => 'Manajemen CRUD data pegawai (nama, NUPTK, email, password) dan pengaturan role.',
             ],
             'jadwal-supervisi' => [
                 'title' => 'Jadwal Supervisi',

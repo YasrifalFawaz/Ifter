@@ -8,6 +8,7 @@ use App\Http\Controllers\Guru\JurnalHarianController;
 use App\Http\Controllers\Kepsek\AuditTrailController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
+use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
 use Illuminate\Support\Facades\Route;
@@ -25,6 +26,17 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
+
+    Route::prefix('pegawai')
+        ->name('pegawai.')
+        ->middleware('role:kepsek')
+        ->controller(PegawaiController::class)
+        ->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/', 'store')->name('store');
+            Route::put('/{user}', 'update')->name('update');
+            Route::delete('/{user}', 'destroy')->name('destroy');
+        });
 
     Route::prefix('kepsek')
         ->name('kepsek.')

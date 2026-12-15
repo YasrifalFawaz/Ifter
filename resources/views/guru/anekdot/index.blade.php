@@ -10,9 +10,9 @@
             </div>
         @endif
 
-        <div class="grid gap-6 lg:grid-cols-12">
+        <div class="space-y-6">
             {{-- Form Tambah Catatan Anekdot --}}
-            <div class="lg:col-span-5">
+            <div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                     <h2 class="text-base font-bold text-slate-900">Tambah Catatan Anekdot</h2>
                     <p class="mt-1 text-sm text-slate-500">
@@ -112,7 +112,7 @@
             </div>
 
             {{-- Daftar Catatan Anekdot Pribadi --}}
-            <div class="lg:col-span-7">
+            <div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
                     <div class="flex items-center justify-between">
                         <div>
@@ -132,29 +132,16 @@
                         <div class="mt-5 space-y-4">
                             @foreach ($records as $record)
                                 <article class="rounded-xl border border-slate-200 p-4">
-                                    <div class="flex items-start justify-between gap-3">
-                                        <div>
-                                            <div class="flex flex-wrap items-center gap-2">
-                                                <h3 class="text-sm font-bold text-slate-900">{{ $record->nama_siswa }}</h3>
-                                                <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                                                    Kelas {{ $record->kelas }}
-                                                </span>
-                                            </div>
-                                            <p class="mt-0.5 text-xs text-slate-500">
-                                                {{ $record->tanggal->format('d/m/Y') }}
-                                            </p>
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <h3 class="text-sm font-bold text-slate-900">{{ $record->nama_siswa }}</h3>
+                                            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                                                Kelas {{ $record->kelas }}
+                                            </span>
                                         </div>
-
-                                        <form method="POST" action="{{ route('guru.anekdot.destroy', $record) }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button
-                                                type="submit"
-                                                class="rounded-lg px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-50 cursor-pointer"
-                                            >
-                                                Hapus
-                                            </button>
-                                        </form>
+                                        <p class="mt-0.5 text-xs text-slate-500">
+                                            {{ $record->tanggal->format('d/m/Y') }}
+                                        </p>
                                     </div>
 
                                     <p class="mt-3 text-sm text-slate-700">

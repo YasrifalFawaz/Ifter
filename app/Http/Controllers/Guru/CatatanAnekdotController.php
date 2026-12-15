@@ -71,28 +71,4 @@ class CatatanAnekdotController extends Controller
             ->route('guru.anekdot.index')
             ->with('status', 'Catatan anekdot berhasil disimpan.');
     }
-
-    /**
-     * Remove the specified anecdotal record if owned by the authenticated teacher.
-     */
-    public function destroy(CatatanAnekdot $catatanAnekdot): RedirectResponse
-    {
-        Gate::authorize('delete', $catatanAnekdot);
-
-        AuditLog::record(
-            action: 'catatan_anekdot.deleted',
-            auditable: $catatanAnekdot,
-            oldValues: [
-                'nama_siswa' => $catatanAnekdot->nama_siswa,
-                'kelas' => $catatanAnekdot->kelas,
-                'tanggal' => $catatanAnekdot->tanggal->toDateString(),
-            ],
-        );
-
-        $catatanAnekdot->delete();
-
-        return redirect()
-            ->route('guru.anekdot.index')
-            ->with('status', 'Catatan anekdot berhasil dihapus.');
-    }
 }

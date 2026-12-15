@@ -31,17 +31,19 @@ class JurnalHarianGuruPolicy
 
     /**
      * Determine whether the user can update a daily journal entry.
+     * Submitted journal entries are immutable for audit integrity.
      */
     public function update(User $user, JurnalHarianGuru $jurnal): bool
     {
-        return $user->role === UserRole::Guru && $jurnal->guru_id === $user->id;
+        return false;
     }
 
     /**
      * Determine whether the user can delete a daily journal entry.
+     * Submitted journal entries cannot be deleted by teachers.
      */
     public function delete(User $user, JurnalHarianGuru $jurnal): bool
     {
-        return $user->role === UserRole::Guru && $jurnal->guru_id === $user->id;
+        return false;
     }
 }

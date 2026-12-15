@@ -37,7 +37,17 @@ class JurnalHarianController extends Controller
     {
         Gate::authorize('create', JurnalHarianGuru::class);
 
-        $validated = $this->validateJournal($request);
+        $validated = $request->validate(
+            [
+                'tanggal' => ['required', 'date'],
+                'isi_kegiatan' => ['required', 'string'],
+            ],
+            [
+                'tanggal.required' => 'Tanggal kegiatan wajib diisi.',
+                'tanggal.date' => 'Format tanggal tidak valid.',
+                'isi_kegiatan.required' => 'Uraian kegiatan wajib diisi.',
+            ],
+        );
 
         $entry = $request->user()->jurnalHarian()->create($validated);
 
@@ -52,71 +62,5 @@ class JurnalHarianController extends Controller
         return redirect()
             ->route('guru.jurnal-harian.index')
             ->with('status', 'Jurnal harian berhasil disimpan.');
-    }
-
-    /**
-     * Update an existing daily journal entry owned by the authenticated teacher.
-     */
-    public function update(Request $request, JurnalHarianGuru $jurnalHarianGuru): RedirectResponse
-    {
-        Gate::authorize('update', $jurnalHarianGuru);
-
-        $validated = $this->validateJournal($request);
-
-        $oldTanggal = $jurnalHarianGuru->tanggal->toDateString();
-        $jurnalHarianGuru->update($validated);
-
-        AuditLog::record(
-            action: 'jurnal_harian.updated',
-            auditable: $jurnalHarianGuru,
-            oldValues: ['tanggal' => $oldTanggal],
-            newValues: ['tanggal' => $jurnalHarianGuru->tanggal->toDateString()],
-        );
-
-        return redirect()
-            ->route('guru.jurnal-harian.index')
-            ->with('status', 'Jurnal harian berhasil diperbarui.');
-    }
-
-    /**
-     * Delete a daily journal entry owned by the authenticated teacher.
-     */
-    public function destroy(JurnalHarianGuru $jurnalHarianGuru): RedirectResponse
-    {
-        Gate::authorize('delete', $jurnalHarianGuru);
-
-        AuditLog::record(
-            action: 'jurnal_harian.deleted',
-            auditable: $jurnalHarianGuru,
-            oldValues: [
-                'tanggal' => $jurnalHarianGuru->tanggal->toDateString(),
-            ],
-        );
-
-        $jurnalHarianGuru->delete();
-
-        return redirect()
-            ->route('guru.jurnal-harian.index')
-            ->with('status', 'Jurnal harian berhasil dihapus.');
-    }
-
-    /**
-     * Validate daily journal input fields.
-     *
-     * @return array{tanggal: string, isi_kegiatan: string}
-     */
-    private function validateJournal(Request $request): array
-    {
-        return $request->validate(
-            [
-                'tanggal' => ['required', 'date'],
-                'isi_kegiatan' => ['required', 'string'],
-            ],
-            [
-                'tanggal.required' => 'Tanggal kegiatan wajib diisi.',
-                'tanggal.date' => 'Format tanggal tidak valid.',
-                'isi_kegiatan.required' => 'Uraian kegiatan wajib diisi.',
-            ],
-        );
     }
 }

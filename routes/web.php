@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\BahanAjarDownloadController;
+use App\Http\Controllers\Guru\BahanAjarController;
 use App\Http\Controllers\Guru\CatatanAnekdotController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\JurnalHarianController;
@@ -29,6 +31,7 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
+    Route::get('/bahan-ajar/{bahanAjar}/download', BahanAjarDownloadController::class)->name('bahan-ajar.download');
 
     Route::prefix('pegawai')
         ->name('pegawai.')
@@ -87,11 +90,17 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/dashboard', [GuruDashboardController::class, 'index'])->name('dashboard');
             Route::get('/jurnal-harian', [JurnalHarianController::class, 'index'])->name('jurnal-harian.index');
             Route::post('/jurnal-harian', [JurnalHarianController::class, 'store'])->name('jurnal-harian.store');
-            Route::put('/jurnal-harian/{jurnalHarianGuru}', [JurnalHarianController::class, 'update'])->name('jurnal-harian.update');
-            Route::delete('/jurnal-harian/{jurnalHarianGuru}', [JurnalHarianController::class, 'destroy'])->name('jurnal-harian.destroy');
+            Route::get('/bahan-ajar', [BahanAjarController::class, 'index'])
+                ->middleware('permission:bahan_ajar.upload')
+                ->name('bahan-ajar.index');
+            Route::post('/bahan-ajar', [BahanAjarController::class, 'store'])
+                ->middleware('permission:bahan_ajar.upload')
+                ->name('bahan-ajar.store');
+            Route::delete('/bahan-ajar/{bahanAjar}', [BahanAjarController::class, 'destroy'])
+                ->middleware('permission:bahan_ajar.upload')
+                ->name('bahan-ajar.destroy');
             Route::get('/anekdot', [CatatanAnekdotController::class, 'index'])->name('anekdot.index');
             Route::post('/anekdot', [CatatanAnekdotController::class, 'store'])->name('anekdot.store');
-            Route::delete('/anekdot/{catatanAnekdot}', [CatatanAnekdotController::class, 'destroy'])->name('anekdot.destroy');
             Route::get('/{module}', [GuruDashboardController::class, 'module'])->name('module');
         });
 

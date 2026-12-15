@@ -38,6 +38,7 @@
                     @php
                         $moduleUrl = match ($slug) {
                             'jurnal-harian' => route('guru.jurnal-harian.index'),
+                            'bahan-ajar' => route('guru.bahan-ajar.index'),
                             'anekdot' => route('guru.anekdot.index'),
                             default => route('guru.module', $slug),
                         };

@@ -31,9 +31,10 @@ class CatatanAnekdotPolicy
 
     /**
      * Determine whether the user can delete the anecdotal record.
+     * Submitted anecdotal records are immutable for audit integrity.
      */
     public function delete(User $user, CatatanAnekdot $catatanAnekdot): bool
     {
-        return $user->role === UserRole::Guru && $catatanAnekdot->guru_id === $user->id;
+        return false;
     }
 }

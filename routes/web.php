@@ -7,11 +7,12 @@ use App\Http\Controllers\Guru\BahanAjarController;
 use App\Http\Controllers\Guru\CatatanAnekdotController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\JurnalHarianController;
+use App\Http\Controllers\Guru\PenugasanTambahanController;
 use App\Http\Controllers\JadwalSupervisiController;
 use App\Http\Controllers\Kepsek\AuditTrailController;
-use App\Http\Controllers\Kepsek\DokumenGuruController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
+use App\Http\Controllers\Kepsek\DokumenGuruController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\SettingsController;
@@ -62,6 +63,7 @@ Route::middleware('auth')->group(function (): void {
         ->group(function (): void {
             Route::get('/', 'index')->name('index');
             Route::post('/', 'store')->name('store');
+            Route::get('/{penugasan}/bukti', 'downloadBukti')->name('bukti');
             Route::put('/{penugasan}', 'update')->name('update');
             Route::delete('/{penugasan}', 'destroy')->name('destroy');
         });
@@ -99,6 +101,14 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/bahan-ajar/{bahanAjar}', [BahanAjarController::class, 'destroy'])
                 ->middleware('permission:bahan_ajar.upload')
                 ->name('bahan-ajar.destroy');
+            Route::get('/penugasan-tambahan', [PenugasanTambahanController::class, 'index'])
+                ->middleware('permission:penugasan.submit_bukti')
+                ->name('penugasan-tambahan.index');
+            Route::post('/penugasan-tambahan/{penugasan}/bukti', [PenugasanTambahanController::class, 'submitBukti'])
+                ->middleware('permission:penugasan.submit_bukti')
+                ->name('penugasan-tambahan.submit-bukti');
+            Route::get('/penugasan-tambahan/{penugasan}/bukti', [PenugasanTambahanController::class, 'downloadBukti'])
+                ->name('penugasan-tambahan.download-bukti');
             Route::get('/anekdot', [CatatanAnekdotController::class, 'index'])->name('anekdot.index');
             Route::post('/anekdot', [CatatanAnekdotController::class, 'store'])->name('anekdot.store');
             Route::get('/{module}', [GuruDashboardController::class, 'module'])->name('module');

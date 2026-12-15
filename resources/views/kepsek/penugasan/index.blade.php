@@ -145,7 +145,7 @@
                                     <td class="whitespace-nowrap px-4 py-3">
                                         @if ($item->bukti_url)
                                             <a
-                                                href="{{ $item->bukti_url }}"
+                                                href="{{ str_starts_with($item->bukti_url, 'http') ? $item->bukti_url : route('penugasan.bukti', $item) }}"
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                                 class="text-xs font-semibold text-school-navy underline hover:text-school-crimson"
@@ -168,14 +168,14 @@
                                             <button
                                                 type="button"
                                                 data-open-edit-modal
-                                                data-penerima-id="{{ $item->penerima_id }}"
+                                                data-penerima-name="{{ $item->penerima->name }}"
                                                 data-jenis="{{ $item->jenis }}"
                                                 data-deskripsi="{{ $item->deskripsi }}"
                                                 data-feedback="{{ $item->feedback_kepsek ?? '' }}"
                                                 data-action="{{ route('penugasan.update', $item) }}"
                                                 class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 cursor-pointer"
                                             >
-                                                Edit / Feedback
+                                                {{ $item->feedback_kepsek ? 'Ubah Feedback' : 'Beri Feedback' }}
                                             </button>
 
                                             @if ($item->bukti_url === null && $item->feedback_kepsek === null)
@@ -257,54 +257,62 @@
                 <input type="hidden" name="_form_mode" id="penugasan-form-mode" value="{{ old('_form_mode', 'create') }}">
                 <input type="hidden" name="_form_action" id="penugasan-form-action" value="{{ old('_form_action', route('penugasan.store')) }}">
 
-                <div>
-                    <label for="penugasan-penerima" class="block text-xs font-semibold text-slate-700">Penerima Tugas</label>
-                    <select
-                        id="penugasan-penerima"
-                        name="penerima_id"
-                        required
-                        class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >
-                        <option value="">-- Pilih Guru / Staff --</option>
-                        @foreach ($recipients as $recipient)
-                            <option value="{{ $recipient->id }}" @selected((string) old('penerima_id') === (string) $recipient->id)>
-                                {{ $recipient->name }} ({{ $recipient->role->label() }})
-                            </option>
-                        @endforeach
-                    </select>
+                <div id="penugasan-create-fields" class="space-y-4">
+                    <div>
+                        <label for="penugasan-penerima" class="block text-xs font-semibold text-slate-700">Penerima Tugas</label>
+                        <select
+                            id="penugasan-penerima"
+                            name="penerima_id"
+                            required
+                            class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
+                        >
+                            <option value="">-- Pilih Guru / Staff --</option>
+                            @foreach ($recipients as $recipient)
+                                <option value="{{ $recipient->id }}" @selected((string) old('penerima_id') === (string) $recipient->id)>
+                                    {{ $recipient->name }} ({{ $recipient->role->label() }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="penugasan-jenis" class="block text-xs font-semibold text-slate-700">Jenis Penugasan</label>
+                        <select
+                            id="penugasan-jenis"
+                            name="jenis"
+                            required
+                            class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
+                        >
+                            @foreach ($jenisOptions as $jenis)
+                                <option value="{{ $jenis }}" @selected(old('jenis', 'Penugasan Tambahan') === $jenis)>
+                                    {{ $jenis }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="penugasan-deskripsi" class="block text-xs font-semibold text-slate-700">Deskripsi Tugas</label>
+                        <textarea
+                            id="penugasan-deskripsi"
+                            name="deskripsi"
+                            rows="3"
+                            required
+                            placeholder="Uraikan mandat tugas sesuai SOP atau penugasan lomba..."
+                            class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
+                        >{{ old('deskripsi') }}</textarea>
+                    </div>
                 </div>
 
-                <div>
-                    <label for="penugasan-jenis" class="block text-xs font-semibold text-slate-700">Jenis Penugasan</label>
-                    <select
-                        id="penugasan-jenis"
-                        name="jenis"
-                        required
-                        class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >
-                        @foreach ($jenisOptions as $jenis)
-                            <option value="{{ $jenis }}" @selected(old('jenis', 'Penugasan Tambahan') === $jenis)>
-                                {{ $jenis }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label for="penugasan-deskripsi" class="block text-xs font-semibold text-slate-700">Deskripsi Tugas</label>
-                    <textarea
-                        id="penugasan-deskripsi"
-                        name="deskripsi"
-                        rows="3"
-                        required
-                        placeholder="Uraikan mandat tugas sesuai SOP atau penugasan lomba..."
-                        class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >{{ old('deskripsi') }}</textarea>
+                <div id="penugasan-feedback-summary" class="hidden rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-700 space-y-1">
+                    <p><span class="font-semibold text-slate-900">Penerima:</span> <span id="penugasan-summary-penerima"></span></p>
+                    <p><span class="font-semibold text-slate-900">Jenis:</span> <span id="penugasan-summary-jenis"></span></p>
+                    <p><span class="font-semibold text-slate-900">Tugas:</span> <span id="penugasan-summary-deskripsi"></span></p>
                 </div>
 
                 <div id="penugasan-feedback-group" class="hidden">
                     <label for="penugasan-feedback" class="block text-xs font-semibold text-slate-700">
-                        Feedback Kepala Sekolah <span class="font-normal text-slate-500">(opsional)</span>
+                        Feedback Kepala Sekolah
                     </label>
                     <textarea
                         id="penugasan-feedback"
@@ -346,9 +354,34 @@
             const penerimaInput = document.getElementById('penugasan-penerima');
             const jenisInput = document.getElementById('penugasan-jenis');
             const deskripsiInput = document.getElementById('penugasan-deskripsi');
+            const createFieldsGroup = document.getElementById('penugasan-create-fields');
+            const feedbackSummary = document.getElementById('penugasan-feedback-summary');
+            const summaryPenerima = document.getElementById('penugasan-summary-penerima');
+            const summaryJenis = document.getElementById('penugasan-summary-jenis');
+            const summaryDeskripsi = document.getElementById('penugasan-summary-deskripsi');
             const feedbackGroup = document.getElementById('penugasan-feedback-group');
             const feedbackInput = document.getElementById('penugasan-feedback');
             const submitBtn = document.getElementById('penugasan-submit-btn');
+
+            const setCreateMode = () => {
+                createFieldsGroup.classList.remove('hidden');
+                penerimaInput.disabled = false;
+                jenisInput.disabled = false;
+                deskripsiInput.disabled = false;
+                feedbackSummary.classList.add('hidden');
+                feedbackGroup.classList.add('hidden');
+                feedbackInput.required = false;
+            };
+
+            const setFeedbackMode = () => {
+                createFieldsGroup.classList.add('hidden');
+                penerimaInput.disabled = true;
+                jenisInput.disabled = true;
+                deskripsiInput.disabled = true;
+                feedbackSummary.classList.remove('hidden');
+                feedbackGroup.classList.remove('hidden');
+                feedbackInput.required = true;
+            };
 
             const openModal = () => {
                 modal.classList.remove('hidden');
@@ -370,24 +403,24 @@
                 jenisInput.value = 'Penugasan Tambahan';
                 deskripsiInput.value = '';
                 feedbackInput.value = '';
-                feedbackGroup.classList.add('hidden');
+                setCreateMode();
                 submitBtn.textContent = 'Simpan';
                 openModal();
             });
 
             document.querySelectorAll('[data-open-edit-modal]').forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    title.textContent = 'Edit Penugasan & Feedback';
+                    title.textContent = 'Feedback Penugasan';
                     form.action = btn.dataset.action;
                     methodInput.value = 'PUT';
                     modeInput.value = 'edit';
                     actionInput.value = btn.dataset.action;
-                    penerimaInput.value = btn.dataset.penerimaId;
-                    jenisInput.value = btn.dataset.jenis;
-                    deskripsiInput.value = btn.dataset.deskripsi;
+                    summaryPenerima.textContent = btn.dataset.penerimaName;
+                    summaryJenis.textContent = btn.dataset.jenis;
+                    summaryDeskripsi.textContent = btn.dataset.deskripsi;
                     feedbackInput.value = btn.dataset.feedback;
-                    feedbackGroup.classList.remove('hidden');
-                    submitBtn.textContent = 'Perbarui';
+                    setFeedbackMode();
+                    submitBtn.textContent = 'Simpan Feedback';
                     openModal();
                 });
             });
@@ -404,9 +437,9 @@
 
             @if ($errors->any())
                 if (modeInput.value === 'edit') {
-                    title.textContent = 'Edit Penugasan & Feedback';
-                    feedbackGroup.classList.remove('hidden');
-                    submitBtn.textContent = 'Perbarui';
+                    title.textContent = 'Feedback Penugasan';
+                    setFeedbackMode();
+                    submitBtn.textContent = 'Simpan Feedback';
                 }
                 openModal();
             @endif

@@ -3,13 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Enums\UserRole;
+use App\Models\AuditLog;
 use App\Models\PenugasanKegiatan;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class PenugasanController extends Controller
 {
@@ -85,20 +89,34 @@ class PenugasanController extends Controller
     }
 
     /**
-     * Update an assignment and optionally record Kepala Sekolah feedback.
+     * Record Kepala Sekolah feedback for an assignment without editing its mandate.
      */
     public function update(Request $request, PenugasanKegiatan $penugasan): RedirectResponse
     {
-        $validated = $this->validateAssignment($request, includeFeedback: true);
+        $validated = $request->validate(
+            [
+                'feedback_kepsek' => ['required', 'string'],
+            ],
+            [
+                'feedback_kepsek.required' => 'Feedback Kepala Sekolah wajib diisi.',
+            ],
+        );
 
-        if (array_key_exists('feedback_kepsek', $validated) && trim((string) $validated['feedback_kepsek']) === '') {
-            $validated['feedback_kepsek'] = null;
-        }
+        $oldFeedback = $penugasan->feedback_kepsek;
 
-        $penugasan->update($validated);
+        $penugasan->update([
+            'feedback_kepsek' => trim($validated['feedback_kepsek']),
+        ]);
+
+        AuditLog::record(
+            action: 'penugasan.feedback_given',
+            auditable: $penugasan,
+            oldValues: ['feedback_kepsek' => $oldFeedback !== null ? '[tersimpan]' : null],
+            newValues: ['feedback_kepsek' => '[tersimpan]'],
+        );
 
         return to_route('penugasan.index')
-            ->with('status', 'Penugasan berhasil diperbarui.');
+            ->with('status', 'Feedback penugasan berhasil disimpan.');
     }
 
     /**
@@ -115,6 +133,20 @@ class PenugasanController extends Controller
 
         return to_route('penugasan.index')
             ->with('status', 'Penugasan berhasil dihapus.');
+    }
+
+    /**
+     * Serve the uploaded assignment proof file for authorized viewers.
+     */
+    public function downloadBukti(PenugasanKegiatan $penugasan): StreamedResponse
+    {
+        Gate::authorize('view', $penugasan);
+
+        if (! $penugasan->bukti_url || ! Storage::disk('local')->exists($penugasan->bukti_url)) {
+            abort(404, 'File bukti penugasan tidak ditemukan.');
+        }
+
+        return Storage::disk('local')->response($penugasan->bukti_url);
     }
 
     /**

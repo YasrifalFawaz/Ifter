@@ -7,6 +7,8 @@
         $detailPerencanaan = $penilaian?->detail_perencanaan ?? [];
         $detailProses = $penilaian?->detail_proses ?? [];
         $detailPenilaian = $penilaian?->detail_penilaian ?? [];
+        $dokumenOptionsAsc = collect($kondisiDokumenOptions)->sortKeys()->all();
+        $prosesOptionsAsc = collect($kondisiProsesOptions)->sortKeys()->all();
     @endphp
 
     <div class="space-y-6">
@@ -142,55 +144,24 @@
             </div>
 
             {{-- Panel 1: Perencanaan Pembelajaran --}}
-            <section data-supel-panel="perencanaan" class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Instrumen Supervisi Perencanaan Pembelajaran</h3>
-                    <p class="text-xs text-slate-500">Rumus: Nilai Akhir = (SP / 64) &times; 100. A: 86–100 (Sangat Baik), B: 70–85 (Baik), C: 55–69 (Cukup), D: &lt; 55 (Kurang).</p>
+            <section data-supel-panel="perencanaan" class="space-y-4">
+                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
+                    Instrumen Supervisi Perencanaan Pembelajaran
+                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 64) &times; 100 &bull; A (86–100), B (70–85), C (55–69), D (&lt; 55)</span>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead class="bg-slate-50 text-xs font-semibold text-slate-600">
-                            <tr>
-                                <th class="px-3 py-3 w-12">No</th>
-                                <th class="px-3 py-3">Aspek Pembinaan</th>
-                                <th class="px-3 py-3 w-64">Kondisi (4 / 3 / 2 / 1 / 0)</th>
-                                <th class="px-3 py-3 w-64">Deskripsi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @foreach ($perencanaanItems as $no => $label)
-                                @php($val = (int) old("perencanaan_scores.{$no}", $detailPerencanaan['scores'][$no] ?? 0))
-                                <tr>
-                                    <td class="px-3 py-2.5 text-xs font-semibold text-slate-600">{{ $no }}</td>
-                                    <td class="px-3 py-2.5 text-sm text-slate-800">{{ $label }}</td>
-                                    <td class="px-3 py-2.5">
-                                        <select
-                                            name="perencanaan_scores[{{ $no }}]"
-                                            data-score-group="perencanaan"
-                                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
-                                        >
-                                            @foreach ($kondisiDokumenOptions as $score => $optLabel)
-                                                <option value="{{ $score }}" @selected($val === $score)>{{ $score }} - {{ $optLabel }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td class="px-3 py-2.5">
-                                        <input
-                                            type="text"
-                                            name="perencanaan_deskripsi[{{ $no }}]"
-                                            value="{{ old("perencanaan_deskripsi.{$no}", $detailPerencanaan['deskripsi'][$no] ?? '') }}"
-                                            placeholder="Deskripsi opsional..."
-                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
-                                        >
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                @foreach ($perencanaanItems as $no => $label)
+                    @include('kepsek.pelaksanaan-supel._question-card', [
+                        'group' => 'perencanaan',
+                        'no' => $no,
+                        'label' => $label,
+                        'options' => $dokumenOptionsAsc,
+                        'selectedScore' => (int) old("perencanaan_scores.{$no}", $detailPerencanaan['scores'][$no] ?? 0),
+                        'deskripsiValue' => (string) old("perencanaan_deskripsi.{$no}", $detailPerencanaan['deskripsi'][$no] ?? ''),
+                    ])
+                @endforeach
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="perencanaan_catatan" class="block text-xs font-semibold text-slate-700">Catatan Perencanaan</label>
                         <textarea id="perencanaan_catatan" name="perencanaan_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('perencanaan_catatan', $detailPerencanaan['catatan'] ?? '') }}</textarea>
@@ -203,75 +174,30 @@
             </section>
 
             {{-- Panel 2: Proses Pembelajaran --}}
-            <section data-supel-panel="proses" class="hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Instrumen Supervisi Observasi Proses Pembelajaran</h3>
-                    <p class="text-xs text-slate-500">Rumus: Nilai Akhir = (SP / 192) &times; 100. Terdiri dari Kegiatan Pendahuluan (1–8), Kegiatan Inti (9–42), dan Kegiatan Penutup (43–48).</p>
+            <section data-supel-panel="proses" class="hidden space-y-4">
+                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
+                    Instrumen Supervisi Observasi Proses Pembelajaran
+                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 192) &times; 100 &bull; Pendahuluan (1–8), Inti (9–42), Penutup (43–48)</span>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead class="bg-slate-50 text-xs font-semibold text-slate-600">
-                            <tr>
-                                <th class="px-3 py-3 w-12">No</th>
-                                <th class="px-3 py-3">Aspek Supervisi</th>
-                                <th class="px-3 py-3 w-64">Kondisi (4 / 3 / 2 / 1 / 0)</th>
-                                <th class="px-3 py-3 w-56">Deskripsi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @php($lastSection = null)
-                            @foreach ($prosesGroups as $group)
-                                @if ($lastSection !== $group['section'])
-                                    <tr class="bg-school-navy/5">
-                                        <td colspan="4" class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-school-navy">
-                                            {{ $group['section'] }}
-                                        </td>
-                                    </tr>
-                                    @php($lastSection = $group['section'])
-                                @endif
+                @foreach ($prosesGroups as $group)
+                    <div class="rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-school-navy">
+                        {{ $group['section'] }}@if ($group['subsection']) &mdash; {{ $group['subsection'] }} @endif
+                    </div>
 
-                                @if ($group['subsection'])
-                                    <tr class="bg-slate-50">
-                                        <td colspan="4" class="px-3 py-2 text-xs font-semibold text-slate-700">
-                                            {{ $group['subsection'] }}
-                                        </td>
-                                    </tr>
-                                @endif
+                    @foreach ($group['items'] as $no => $label)
+                        @include('kepsek.pelaksanaan-supel._question-card', [
+                            'group' => 'proses',
+                            'no' => $no,
+                            'label' => $label,
+                            'options' => $prosesOptionsAsc,
+                            'selectedScore' => (int) old("proses_scores.{$no}", $detailProses['scores'][$no] ?? 0),
+                            'deskripsiValue' => (string) old("proses_deskripsi.{$no}", $detailProses['deskripsi'][$no] ?? ''),
+                        ])
+                    @endforeach
+                @endforeach
 
-                                @foreach ($group['items'] as $no => $label)
-                                    @php($val = (int) old("proses_scores.{$no}", $detailProses['scores'][$no] ?? 0))
-                                    <tr>
-                                        <td class="px-3 py-2.5 text-xs font-semibold text-slate-600">{{ $no }}</td>
-                                        <td class="px-3 py-2.5 text-sm text-slate-800">{{ $label }}</td>
-                                        <td class="px-3 py-2.5">
-                                            <select
-                                                name="proses_scores[{{ $no }}]"
-                                                data-score-group="proses"
-                                                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
-                                            >
-                                                @foreach ($kondisiProsesOptions as $score => $optLabel)
-                                                    <option value="{{ $score }}" @selected($val === $score)>{{ $score }} - {{ $optLabel }}</option>
-                                                @endforeach
-                                            </select>
-                                        </td>
-                                        <td class="px-3 py-2.5">
-                                            <input
-                                                type="text"
-                                                name="proses_deskripsi[{{ $no }}]"
-                                                value="{{ old("proses_deskripsi.{$no}", $detailProses['deskripsi'][$no] ?? '') }}"
-                                                placeholder="Deskripsi opsional..."
-                                                class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
-                                            >
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="proses_catatan" class="block text-xs font-semibold text-slate-700">Masukkan Pelaksanaan Proses Pembelajaran</label>
                         <textarea id="proses_catatan" name="proses_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('proses_catatan', $detailProses['catatan'] ?? '') }}</textarea>
@@ -284,55 +210,24 @@
             </section>
 
             {{-- Panel 3: Penilaian Hasil Belajar Peserta Didik --}}
-            <section data-supel-panel="penilaian" class="hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
-                <div>
-                    <h3 class="text-base font-bold text-slate-900">Instrumen Supervisi Penilaian Hasil Belajar Peserta Didik</h3>
-                    <p class="text-xs text-slate-500">Rumus: Nilai Akhir = (SP / 40) &times; 100. A: 86–100 (Sangat Baik), B: 70–85 (Baik), C: 55–69 (Cukup), D: &lt; 55 (Kurang).</p>
+            <section data-supel-panel="penilaian" class="hidden space-y-4">
+                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
+                    Instrumen Supervisi Penilaian Hasil Belajar Peserta Didik
+                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 40) &times; 100 &bull; A (86–100), B (70–85), C (55–69), D (&lt; 55)</span>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-slate-200">
-                    <table class="min-w-full divide-y divide-slate-200 text-left text-sm">
-                        <thead class="bg-slate-50 text-xs font-semibold text-slate-600">
-                            <tr>
-                                <th class="px-3 py-3 w-12">No</th>
-                                <th class="px-3 py-3">Aspek Pembinaan</th>
-                                <th class="px-3 py-3 w-64">Kondisi (4 / 3 / 2 / 1 / 0)</th>
-                                <th class="px-3 py-3 w-64">Deskripsi</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-slate-100">
-                            @foreach ($penilaianItems as $no => $label)
-                                @php($val = (int) old("penilaian_scores.{$no}", $detailPenilaian['scores'][$no] ?? 0))
-                                <tr>
-                                    <td class="px-3 py-2.5 text-xs font-semibold text-slate-600">{{ $no }}</td>
-                                    <td class="px-3 py-2.5 text-sm text-slate-800">{{ $label }}</td>
-                                    <td class="px-3 py-2.5">
-                                        <select
-                                            name="penilaian_scores[{{ $no }}]"
-                                            data-score-group="penilaian"
-                                            class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800"
-                                        >
-                                            @foreach ($kondisiDokumenOptions as $score => $optLabel)
-                                                <option value="{{ $score }}" @selected($val === $score)>{{ $score }} - {{ $optLabel }}</option>
-                                            @endforeach
-                                        </select>
-                                    </td>
-                                    <td class="px-3 py-2.5">
-                                        <input
-                                            type="text"
-                                            name="penilaian_deskripsi[{{ $no }}]"
-                                            value="{{ old("penilaian_deskripsi.{$no}", $detailPenilaian['deskripsi'][$no] ?? '') }}"
-                                            placeholder="Deskripsi opsional..."
-                                            class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs text-slate-800"
-                                        >
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                @foreach ($penilaianItems as $no => $label)
+                    @include('kepsek.pelaksanaan-supel._question-card', [
+                        'group' => 'penilaian',
+                        'no' => $no,
+                        'label' => $label,
+                        'options' => $dokumenOptionsAsc,
+                        'selectedScore' => (int) old("penilaian_scores.{$no}", $detailPenilaian['scores'][$no] ?? 0),
+                        'deskripsiValue' => (string) old("penilaian_deskripsi.{$no}", $detailPenilaian['deskripsi'][$no] ?? ''),
+                    ])
+                @endforeach
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
                     <div>
                         <label for="penilaian_catatan" class="block text-xs font-semibold text-slate-700">Catatan Penilaian</label>
                         <textarea id="penilaian_catatan" name="penilaian_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('penilaian_catatan', $detailPenilaian['catatan'] ?? '') }}</textarea>
@@ -403,10 +298,10 @@
             };
 
             const recalcGroup = (group) => {
-                const selects = document.querySelectorAll(`[data-score-group="${group}"]`);
+                const checkedInputs = document.querySelectorAll(`input[data-score-group="${group}"]:checked`);
                 let sp = 0;
-                selects.forEach((sel) => {
-                    sp += parseInt(sel.value || '0', 10);
+                checkedInputs.forEach((input) => {
+                    sp += parseInt(input.value || '0', 10);
                 });
                 const sm = maxScores[group];
                 const nilai = sm > 0 ? (sp / sm) * 100 : 0;
@@ -420,8 +315,15 @@
                 if (gradeEl) gradeEl.textContent = getPredicate(nilai);
             };
 
-            document.querySelectorAll('[data-score-group]').forEach((select) => {
-                select.addEventListener('change', () => recalcGroup(select.dataset.scoreGroup));
+            document.querySelectorAll('input[data-score-group]').forEach((radio) => {
+                radio.addEventListener('change', () => {
+                    recalcGroup(radio.dataset.scoreGroup);
+
+                    const noteEl = document.querySelector(`[data-auto-note="${radio.dataset.scoreTarget}"] [data-auto-note-text]`);
+                    if (noteEl) {
+                        noteEl.textContent = `Skor ${radio.value}: ${radio.dataset.scoreLabel}`;
+                    }
+                });
             });
         })();
     </script>

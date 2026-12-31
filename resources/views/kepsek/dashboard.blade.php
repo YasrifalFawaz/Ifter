@@ -43,7 +43,6 @@
                             'pelaksanaan-supel' => route('kepsek.pelaksanaan-supel.index'),
                             'dokumen-guru' => route('kepsek.dokumen-guru.index'),
                             'anekdot' => route('kepsek.anekdot.index'),
-                            'audit-trail' => route('kepsek.audit-trail.index'),
                             default => route('kepsek.module', $slug),
                         };
                     @endphp

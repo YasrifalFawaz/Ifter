@@ -9,7 +9,6 @@ use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\JurnalHarianController;
 use App\Http\Controllers\Guru\PenugasanTambahanController;
 use App\Http\Controllers\JadwalSupervisiController;
-use App\Http\Controllers\Kepsek\AuditTrailController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\Kepsek\DokumenGuruController;
@@ -89,9 +88,6 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/anekdot', [KepsekCatatanAnekdotController::class, 'index'])
                 ->middleware('permission:anekdot.view_all')
                 ->name('anekdot.index');
-            Route::get('/audit-trail', [AuditTrailController::class, 'index'])
-                ->middleware('permission:audit_trail.view')
-                ->name('audit-trail.index');
             Route::get('/{module}', [KepsekDashboardController::class, 'module'])->name('module');
         });
 

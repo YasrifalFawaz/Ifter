@@ -28,7 +28,7 @@ class CatatanAnekdotController extends Controller
         $teachers = User::query()
             ->where('role', UserRole::Guru)
             ->orderBy('name')
-            ->get(['id', 'name', 'nuptk']);
+            ->get(['id', 'name', 'email']);
 
         return view('kepsek.anekdot.index', [
             'records' => $records,

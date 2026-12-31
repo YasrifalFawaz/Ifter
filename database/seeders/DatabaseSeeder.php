@@ -20,27 +20,23 @@ class DatabaseSeeder extends Seeder
     {
         $accounts = [
             [
-                'nuptk' => '197001011995011001',
                 'name' => 'Kepala Sekolah SDN 115 Turangga',
-                'email' => 'kepsek@sdn115turangga.sch.id',
+                'email' => 'kepsek@gmail.com',
                 'role' => UserRole::Kepsek,
             ],
             [
-                'nuptk' => '198505152010012002',
                 'name' => 'Guru A SDN 115 Turangga',
-                'email' => 'guru.a@sdn115turangga.sch.id',
+                'email' => 'gurua@gmail.com',
                 'role' => UserRole::Guru,
             ],
             [
-                'nuptk' => '198708202012012004',
                 'name' => 'Guru B SDN 115 Turangga',
-                'email' => 'guru.b@sdn115turangga.sch.id',
+                'email' => 'gurub@gmail.com',
                 'role' => UserRole::Guru,
             ],
             [
-                'nuptk' => '199203102019031003',
                 'name' => 'Staff Operator SDN 115 Turangga',
-                'email' => 'operator@sdn115turangga.sch.id',
+                'email' => 'operator@gmail.com',
                 'role' => UserRole::Staff,
             ],
         ];
@@ -48,11 +44,10 @@ class DatabaseSeeder extends Seeder
         $users = [];
 
         foreach ($accounts as $account) {
-            $users[$account['nuptk']] = User::query()->updateOrCreate(
-                ['nuptk' => $account['nuptk']],
+            $users[$account['email']] = User::query()->updateOrCreate(
+                ['email' => $account['email']],
                 [
                     'name' => $account['name'],
-                    'email' => $account['email'],
                     'role' => $account['role'],
                     'password' => 'password',
                     'email_verified_at' => now(),
@@ -60,7 +55,7 @@ class DatabaseSeeder extends Seeder
             );
         }
 
-        $guruA = $users['198505152010012002'];
+        $guruA = $users['gurua@gmail.com'];
 
         JurnalHarianGuru::query()->firstOrCreate(
             [

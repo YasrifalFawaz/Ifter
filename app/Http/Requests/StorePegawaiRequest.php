@@ -26,7 +26,6 @@ class StorePegawaiRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'nuptk' => ['required', 'string', 'max:32', 'unique:users,nuptk'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'role' => ['required', Rule::enum(UserRole::class)],
             'password' => ['required', 'string', Password::defaults()],
@@ -42,7 +41,6 @@ class StorePegawaiRequest extends FormRequest
     {
         return [
             'name' => 'nama',
-            'nuptk' => 'NUPTK',
             'email' => 'email',
             'role' => 'peran',
             'password' => 'kata sandi',

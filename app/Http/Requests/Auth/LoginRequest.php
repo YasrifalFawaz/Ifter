@@ -25,9 +25,9 @@ class LoginRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->has('nuptk')) {
+        if ($this->has('email')) {
             $this->merge([
-                'nuptk' => trim((string) $this->input('nuptk')),
+                'email' => Str::lower(trim((string) $this->input('email'))),
             ]);
         }
     }
@@ -40,7 +40,7 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'nuptk' => ['required', 'string', 'max:32'],
+            'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
             'remember' => ['nullable', 'boolean'],
         ];
@@ -54,14 +54,14 @@ class LoginRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'nuptk.required' => 'NUPTK wajib diisi.',
-            'nuptk.max' => 'NUPTK maksimal 32 karakter.',
+            'email.required' => 'Alamat email wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
             'password.required' => 'Kata sandi wajib diisi.',
         ];
     }
 
     /**
-     * Attempt to authenticate the request's credentials using NUPTK.
+     * Attempt to authenticate the request's credentials using email.
      *
      * @throws ValidationException
      */
@@ -70,16 +70,16 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $credentials = [
-            'nuptk' => $this->string('nuptk')->value(),
+            'email' => $this->string('email')->value(),
             'password' => $this->string('password')->value(),
         ];
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
-            AuditLog::record('auth.login_failed', actorNuptk: $credentials['nuptk']);
+            AuditLog::record('auth.login_failed', actorEmail: $credentials['email']);
 
             throw ValidationException::withMessages([
-                'nuptk' => 'NUPTK atau kata sandi yang Anda masukkan tidak sesuai.',
+                'email' => 'Email atau kata sandi yang Anda masukkan tidak sesuai.',
             ]);
         }
 
@@ -102,7 +102,7 @@ class LoginRequest extends FormRequest
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
         throw ValidationException::withMessages([
-            'nuptk' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$seconds} detik.",
+            'email' => "Terlalu banyak percobaan masuk. Silakan coba lagi dalam {$seconds} detik.",
         ]);
     }
 
@@ -111,6 +111,6 @@ class LoginRequest extends FormRequest
      */
     public function throttleKey(): string
     {
-        return Str::transliterate(Str::lower($this->string('nuptk')).'|'.$this->ip());
+        return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());
     }
 }

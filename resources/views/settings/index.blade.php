@@ -15,10 +15,6 @@
                     <dd class="font-semibold text-slate-900">{{ $user->name }}</dd>
                 </div>
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <dt class="text-slate-500">NUPTK</dt>
-                    <dd class="font-semibold text-slate-900">{{ $user->nuptk }}</dd>
-                </div>
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <dt class="text-slate-500">Email</dt>
                     <dd class="font-semibold text-slate-900">{{ $user->email }}</dd>
                 </div>

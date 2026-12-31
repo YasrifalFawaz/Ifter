@@ -31,7 +31,6 @@ class UpdatePegawaiRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'nuptk' => ['required', 'string', 'max:32', Rule::unique('users', 'nuptk')->ignore($pegawai->id)],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users', 'email')->ignore($pegawai->id)],
             'role' => ['required', Rule::enum(UserRole::class)],
             'password' => ['nullable', 'string', Password::defaults()],
@@ -62,7 +61,6 @@ class UpdatePegawaiRequest extends FormRequest
     {
         return [
             'name' => 'nama',
-            'nuptk' => 'NUPTK',
             'email' => 'email',
             'role' => 'peran',
             'password' => 'kata sandi',

@@ -138,7 +138,7 @@
                                 <tr class="hover:bg-slate-50/75">
                                     <td class="px-4 py-3">
                                         <p class="font-semibold text-slate-900">{{ $item->guru->name }}</p>
-                                        <p class="font-mono text-xs text-slate-500">{{ $item->guru->nuptk }}</p>
+                                        <p class="text-xs text-slate-500">{{ $item->guru->email }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-slate-700">{{ $item->kelas }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-slate-700">
@@ -264,7 +264,7 @@
                         <option value="">-- Pilih Guru --</option>
                         @foreach ($teachers as $teacher)
                             <option value="{{ $teacher->id }}" @selected((string) old('guru_id') === (string) $teacher->id)>
-                                {{ $teacher->name }} ({{ $teacher->nuptk }})
+                                {{ $teacher->name }} ({{ $teacher->email }})
                             </option>
                         @endforeach
                     </select>

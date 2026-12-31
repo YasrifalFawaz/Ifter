@@ -13,6 +13,7 @@ use App\Http\Controllers\Kepsek\AuditTrailController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\Kepsek\DokumenGuruController;
+use App\Http\Controllers\Kepsek\PelaksanaanSupelController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\SettingsController;
@@ -26,7 +27,7 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/lupa-password', [ForgotPasswordController::class, 'create'])->name('password.request');
-    Route::post('/lupa-password', [ForgotPasswordController::class, 'store'])->name('password.nuptk');
+    Route::post('/lupa-password', [ForgotPasswordController::class, 'store'])->name('password.email');
 });
 
 Route::middleware('auth')->group(function (): void {
@@ -73,6 +74,15 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('role:kepsek')
         ->group(function (): void {
             Route::get('/dashboard', [KepsekDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/pelaksanaan-supel', [PelaksanaanSupelController::class, 'index'])
+                ->middleware('permission:supervisi.manage')
+                ->name('pelaksanaan-supel.index');
+            Route::get('/pelaksanaan-supel/{jadwalSupervisi}', [PelaksanaanSupelController::class, 'show'])
+                ->middleware('permission:supervisi.manage')
+                ->name('pelaksanaan-supel.show');
+            Route::put('/pelaksanaan-supel/{jadwalSupervisi}', [PelaksanaanSupelController::class, 'save'])
+                ->middleware('permission:supervisi.manage')
+                ->name('pelaksanaan-supel.save');
             Route::get('/dokumen-guru', [DokumenGuruController::class, 'index'])->name('dokumen-guru.index');
             Route::get('/dokumen-guru/{bahanAjar}/berkas', [DokumenGuruController::class, 'download'])
                 ->can('view', 'bahanAjar')->name('dokumen-guru.download');

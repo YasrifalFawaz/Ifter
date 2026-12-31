@@ -22,7 +22,7 @@
                     @auth
                         Sesi akun Anda sedang aktif.
                     @else
-                        Masukkan NUPTK dan kata sandi Anda.
+                        Masukkan email dan kata sandi Anda.
                     @endauth
                 </p>
             </div>
@@ -54,7 +54,7 @@
                                 {{ auth()->user()->role->label() }}
                             </span>
                         </div>
-                        <p class="mt-1 text-slate-600">NUPTK: {{ auth()->user()->nuptk }}</p>
+                        <p class="mt-1 text-slate-600">{{ auth()->user()->email }}</p>
                     </div>
 
                     <form method="POST" action="{{ route('logout') }}">
@@ -72,24 +72,23 @@
                     @csrf
 
                     <div>
-                        <label for="nuptk" class="block text-sm font-medium text-slate-700">
-                            NUPTK
+                        <label for="email" class="block text-sm font-medium text-slate-700">
+                            Email
                         </label>
                         <input
-                            id="nuptk"
-                            name="nuptk"
-                            type="text"
-                            inputmode="numeric"
-                            value="{{ old('nuptk') }}"
+                            id="email"
+                            name="email"
+                            type="email"
+                            value="{{ old('email') }}"
                             required
                             autofocus
-                            autocomplete="username"
-                            placeholder="Masukkan NUPTK"
-                            @error('nuptk') aria-invalid="true" aria-describedby="nuptk-error" @enderror
-                            class="mt-1.5 block w-full rounded-xl border {{ $errors->has('nuptk') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-school-navy focus:ring-school-navy/15' }} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-4"
+                            autocomplete="email"
+                            placeholder="nama@gmail.com"
+                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror
+                            class="mt-1.5 block w-full rounded-xl border {{ $errors->has('email') ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-300 focus:border-school-navy focus:ring-school-navy/15' }} bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 transition focus:outline-none focus:ring-4"
                         >
-                        @error('nuptk')
-                            <p id="nuptk-error" class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
+                        @error('email')
+                            <p id="email-error" class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
                         @enderror
                     </div>
 

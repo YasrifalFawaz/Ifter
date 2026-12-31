@@ -56,7 +56,7 @@
                             </div>
 
                             <p class="mt-1 text-xs font-medium text-school-navy">
-                                Guru: {{ $record->guru->name }} (NUPTK: {{ $record->guru->nuptk }})
+                                Guru: {{ $record->guru->name }} ({{ $record->guru->email }})
                             </p>
 
                             <p class="mt-3 text-sm text-slate-700">

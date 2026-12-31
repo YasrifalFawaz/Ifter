@@ -37,21 +37,13 @@
                 @foreach ($modules as $slug => $item)
                     @php
                         $moduleUrl = match ($slug) {
-                            'dokumen-guru' => route('kepsek.dokumen-guru.index'),
-                            'anekdot' => route('kepsek.anekdot.index'),
-                            'audit-trail' => route('kepsek.audit-trail.index'),
-                            default => route('kepsek.module', $slug),
-                        };
-                    @endphp
-                    <a
-                        href="{{ $moduleUrl }}"
-                    @php
-                        $moduleUrl = match ($slug) {
                             'data-pegawai' => route('pegawai.index'),
                             'jadwal-supervisi' => route('jadwal-supervisi.index'),
                             'penugasan' => route('penugasan.index'),
+                            'pelaksanaan-supel' => route('kepsek.pelaksanaan-supel.index'),
                             'dokumen-guru' => route('kepsek.dokumen-guru.index'),
                             'anekdot' => route('kepsek.anekdot.index'),
+                            'audit-trail' => route('kepsek.audit-trail.index'),
                             default => route('kepsek.module', $slug),
                         };
                     @endphp

@@ -22,7 +22,7 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Handle a password reset request by NUPTK with rate limiting.
+     * Handle a password reset request by email with rate limiting.
      *
      * @throws ValidationException
      */
@@ -30,30 +30,30 @@ class ForgotPasswordController extends Controller
     {
         $validated = $request->validate(
             [
-                'nuptk' => ['required', 'string', 'max:32'],
+                'email' => ['required', 'string', 'email'],
             ],
             [
-                'nuptk.required' => 'NUPTK wajib diisi.',
-                'nuptk.max' => 'NUPTK maksimal 32 karakter.',
+                'email.required' => 'Alamat email wajib diisi.',
+                'email.email' => 'Format alamat email tidak valid.',
             ],
         );
 
-        $nuptk = trim($validated['nuptk']);
-        $throttleKey = 'forgot-password|'.Str::lower($nuptk).'|'.$request->ip();
+        $email = Str::lower(trim($validated['email']));
+        $throttleKey = 'forgot-password|'.$email.'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
             $seconds = RateLimiter::availableIn($throttleKey);
 
             throw ValidationException::withMessages([
-                'nuptk' => "Terlalu banyak permintaan reset. Silakan coba lagi dalam {$seconds} detik.",
+                'email' => "Terlalu banyak permintaan reset. Silakan coba lagi dalam {$seconds} detik.",
             ]);
         }
 
         RateLimiter::hit($throttleKey, 60);
-        AuditLog::record('auth.password_reset_requested', actorNuptk: $nuptk);
+        AuditLog::record('auth.password_reset_requested', actorEmail: $email);
 
         return redirect()
             ->route('password.request')
-            ->with('status', "Permintaan reset kata sandi untuk NUPTK {$nuptk} telah dicatat. Silakan hubungi Kepala Sekolah atau Operator SDN 115 Turangga untuk pemulihan akses.");
+            ->with('status', "Permintaan reset kata sandi untuk {$email} telah dicatat. Silakan hubungi Kepala Sekolah atau Operator SDN 115 Turangga untuk pemulihan akses.");
     }
 }

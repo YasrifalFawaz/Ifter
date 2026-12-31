@@ -47,7 +47,7 @@ class PenugasanController extends Controller
             ->whereIn('role', [UserRole::Guru, UserRole::Staff])
             ->orderBy('role')
             ->orderBy('name')
-            ->get(['id', 'name', 'nuptk', 'role']);
+            ->get(['id', 'name', 'email', 'role']);
 
         $totalAssignments = PenugasanKegiatan::query()->count();
         $waitingFeedbackCount = PenugasanKegiatan::query()

@@ -43,8 +43,8 @@
 </p>
 
 <a
-    href="{{ route('kepsek.module', 'pelaksanaan-supel') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('pelaksanaan-supel') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('kepsek.pelaksanaan-supel.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.pelaksanaan-supel.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Pelaksanaan Supel</span>
 </a>

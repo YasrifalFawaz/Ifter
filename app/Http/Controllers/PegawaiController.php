@@ -25,7 +25,6 @@ class PegawaiController extends Controller
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $query->where(function (Builder $subQuery) use ($search): void {
                     $subQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('nuptk', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 });
             })

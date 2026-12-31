@@ -6,7 +6,25 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['guru_id', 'jadwal_supervisi_id', 'nilai_bahan_ajar', 'nilai_kbm', 'nilai_kehadiran', 'nilai_tambahan', 'catatan_kepsek'])]
+#[Fillable([
+    'guru_id',
+    'jadwal_supervisi_id',
+    'mapel',
+    'nilai_perencanaan',
+    'nilai_proses',
+    'nilai_penilaian',
+    'skor_perencanaan',
+    'skor_proses',
+    'skor_penilaian',
+    'nilai_bahan_ajar',
+    'nilai_kbm',
+    'nilai_kehadiran',
+    'nilai_tambahan',
+    'catatan_kepsek',
+    'detail_perencanaan',
+    'detail_proses',
+    'detail_penilaian',
+])]
 class PenilaianGuru extends Model
 {
     /**
@@ -24,11 +42,20 @@ class PenilaianGuru extends Model
     protected function casts(): array
     {
         return [
+            'nilai_perencanaan' => 'decimal:2',
+            'nilai_proses' => 'decimal:2',
+            'nilai_penilaian' => 'decimal:2',
+            'skor_perencanaan' => 'integer',
+            'skor_proses' => 'integer',
+            'skor_penilaian' => 'integer',
             'nilai_bahan_ajar' => 'decimal:2',
             'nilai_kbm' => 'decimal:2',
             'nilai_kehadiran' => 'decimal:2',
             'nilai_tambahan' => 'decimal:2',
             'catatan_kepsek' => 'encrypted',
+            'detail_perencanaan' => 'array',
+            'detail_proses' => 'array',
+            'detail_penilaian' => 'array',
         ];
     }
 

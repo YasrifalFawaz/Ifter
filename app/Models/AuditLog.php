@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Auth;
 
 #[Fillable([
     'user_id',
-    'actor_nuptk',
+    'actor_email',
     'actor_role',
     'action',
     'auditable_type',
@@ -65,14 +65,14 @@ class AuditLog extends Model
         ?array $oldValues = null,
         ?array $newValues = null,
         ?User $actor = null,
-        ?string $actorNuptk = null,
+        ?string $actorEmail = null,
     ): self {
         $resolvedActor = $actor ?? Auth::user();
         $request = request();
 
         return self::query()->create([
             'user_id' => $resolvedActor?->getKey(),
-            'actor_nuptk' => $actorNuptk ?? $resolvedActor?->nuptk,
+            'actor_email' => $actorEmail ?? $resolvedActor?->email,
             'actor_role' => $resolvedActor?->role?->value,
             'action' => $action,
             'auditable_type' => $auditable ? $auditable::class : null,

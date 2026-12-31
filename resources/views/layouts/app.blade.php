@@ -106,7 +106,7 @@
                 <div class="flex items-center gap-3">
                     <div class="hidden sm:block text-right">
                         <p class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</p>
-                        <p class="text-xs text-slate-500">NUPTK: {{ auth()->user()->nuptk }}</p>
+                        <p class="text-xs text-slate-500">{{ auth()->user()->email }}</p>
                     </div>
                     <div class="flex h-9 w-9 items-center justify-center rounded-full bg-school-navy/10 text-xs font-bold text-school-navy">
                         {{ strtoupper(mb_substr(auth()->user()->name, 0, 2)) }}

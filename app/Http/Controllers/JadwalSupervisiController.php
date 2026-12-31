@@ -34,7 +34,7 @@ class JadwalSupervisiController extends Controller
         $teachers = User::query()
             ->where('role', UserRole::Guru)
             ->orderBy('name')
-            ->get(['id', 'name', 'nuptk']);
+            ->get(['id', 'name', 'email']);
 
         $tahunAjaranList = JadwalSupervisi::query()
             ->select('tahun_ajaran')

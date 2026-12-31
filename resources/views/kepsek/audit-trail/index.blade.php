@@ -45,7 +45,7 @@
                         <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500">
                             <tr>
                                 <th class="px-4 py-3">Waktu</th>
-                                <th class="px-4 py-3">Aktor (NUPTK)</th>
+                                <th class="px-4 py-3">Aktor (Email)</th>
                                 <th class="px-4 py-3">Role</th>
                                 <th class="px-4 py-3">Aksi</th>
                                 <th class="px-4 py-3">IP Address</th>
@@ -59,7 +59,7 @@
                                     </td>
                                     <td class="px-4 py-3">
                                         <p class="font-medium text-slate-900">{{ $log->user?->name ?? 'Tamu / Tidak Terautentikasi' }}</p>
-                                        <p class="text-xs text-slate-500">{{ $log->actor_nuptk ?? '-' }}</p>
+                                        <p class="text-xs text-slate-500">{{ $log->actor_email ?? '-' }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
                                         {{ $log->actor_role ?? '-' }}

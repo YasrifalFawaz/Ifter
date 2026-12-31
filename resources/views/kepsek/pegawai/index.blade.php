@@ -47,7 +47,7 @@
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Manajemen Akun &amp; Data Pegawai</h2>
                     <p class="mt-0.5 text-sm text-slate-500">
-                        Kelola akun Kepala Sekolah, Guru, dan Staff Sekolah (autentikasi menggunakan NUPTK).
+                        Kelola akun Kepala Sekolah, Guru, dan Staff Sekolah (autentikasi menggunakan Email).
                     </p>
                 </div>
 
@@ -66,7 +66,7 @@
                     type="text"
                     name="search"
                     value="{{ $search }}"
-                    placeholder="Cari nama, NUPTK, atau email..."
+                    placeholder="Cari nama atau email..."
                     aria-label="Cari pegawai"
                     class="h-10 w-full rounded-xl border border-slate-300 bg-white px-3.5 text-sm text-slate-800 placeholder:text-slate-400 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15 sm:max-w-sm"
                 >
@@ -114,7 +114,6 @@
                         <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
                             <tr>
                                 <th class="px-4 py-3">Nama</th>
-                                <th class="px-4 py-3">NUPTK</th>
                                 <th class="px-4 py-3">Email</th>
                                 <th class="px-4 py-3">Peran</th>
                                 <th class="px-4 py-3 text-right">Aksi</th>
@@ -138,7 +137,6 @@
                                             </span>
                                         @endif
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 font-mono text-sm text-slate-700">{{ $item->nuptk }}</td>
                                     <td class="px-4 py-3 text-slate-600">{{ $item->email }}</td>
                                     <td class="whitespace-nowrap px-4 py-3">
                                         <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $badgeClass }}">
@@ -152,7 +150,6 @@
                                                 data-open-edit-modal
                                                 data-id="{{ $item->id }}"
                                                 data-name="{{ $item->name }}"
-                                                data-nuptk="{{ $item->nuptk }}"
                                                 data-email="{{ $item->email }}"
                                                 data-role="{{ $item->role->value }}"
                                                 data-action="{{ route('pegawai.update', $item) }}"
@@ -253,18 +250,6 @@
                 </div>
 
                 <div>
-                    <label for="pegawai-nuptk" class="block text-xs font-semibold text-slate-700">NUPTK</label>
-                    <input
-                        id="pegawai-nuptk"
-                        type="text"
-                        name="nuptk"
-                        value="{{ old('nuptk') }}"
-                        required
-                        class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >
-                </div>
-
-                <div>
                     <label for="pegawai-email" class="block text-xs font-semibold text-slate-700">Email</label>
                     <input
                         id="pegawai-email"
@@ -334,7 +319,6 @@
             const modeInput = document.getElementById('pegawai-form-mode');
             const actionInput = document.getElementById('pegawai-form-action');
             const nameInput = document.getElementById('pegawai-name');
-            const nuptkInput = document.getElementById('pegawai-nuptk');
             const emailInput = document.getElementById('pegawai-email');
             const roleInput = document.getElementById('pegawai-role');
             const passwordInput = document.getElementById('pegawai-password');
@@ -358,7 +342,6 @@
                 modeInput.value = 'create';
                 actionInput.value = form.action;
                 nameInput.value = '';
-                nuptkInput.value = '';
                 emailInput.value = '';
                 roleInput.value = 'guru';
                 passwordInput.value = '';
@@ -376,7 +359,6 @@
                     modeInput.value = 'edit';
                     actionInput.value = btn.dataset.action;
                     nameInput.value = btn.dataset.name;
-                    nuptkInput.value = btn.dataset.nuptk;
                     emailInput.value = btn.dataset.email;
                     roleInput.value = btn.dataset.role;
                     passwordInput.value = '';

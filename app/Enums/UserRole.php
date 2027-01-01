@@ -47,6 +47,7 @@ enum UserRole: string
                 Permission::ManageAssignments,
                 Permission::ViewAllAnekdot,
                 Permission::ViewAuditTrail,
+                Permission::SubmitRekapKehadiran,
             ],
             self::Guru => [
                 Permission::CreateJurnalHarian,

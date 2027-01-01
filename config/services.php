@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'presensi' => [
+        'chrome' => env('CHROME_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
+        'binary' => env('PDFTOTEXT_PATH', is_file('C:/laragon/bin/git/mingw64/bin/pdftotext.exe') ? 'C:/laragon/bin/git/mingw64/bin/pdftotext.exe' : 'pdftotext'),
+    ],
 
     /*
     |--------------------------------------------------------------------------

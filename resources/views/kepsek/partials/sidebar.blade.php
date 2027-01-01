@@ -14,6 +14,13 @@
 </a>
 
 <a
+    href="{{ route('kepsek.presensi.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.presensi.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+>
+    <span>Presensi Saya</span>
+</a>
+
+<a
     href="{{ route('pegawai.index') }}"
     class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('pegawai.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
@@ -64,15 +71,15 @@
 </a>
 
 <a
-    href="{{ route('kepsek.module', 'rekap-laporan') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('rekap-laporan') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('kepsek.rekap.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.rekap.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Rekap &amp; Laporan</span>
 </a>
 
 <a
-    href="{{ route('kepsek.module', 'arsip') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('arsip') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('kepsek.arsip.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.arsip.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Arsip</span>
 </a>

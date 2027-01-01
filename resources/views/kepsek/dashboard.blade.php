@@ -8,8 +8,10 @@
         <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Rekap Kehadiran Bulanan</p>
-                <p class="mt-2 text-2xl font-bold text-slate-900">0 / 15</p>
-                <p class="mt-1 text-xs text-slate-500">Pegawai telah mengumpulkan</p>
+                <a href="{{ route('kepsek.rekap.index') }}" class="mt-2 block text-xl font-bold text-school-navy">{{ $attendance['uploaded'] }} / {{ $attendance['total'] }} pegawai · {{ $attendance['progress'] }}%</a>
+                <progress class="h-2 w-full accent-emerald-600" value="{{ $attendance['progress'] }}" max="100"></progress>
+                <p class="mt-1 text-xs text-slate-500">{{ $attendance['period'] }} · {{ $attendance['total'] - $attendance['uploaded'] }} belum upload</p>
+                <a href="{{ route('kepsek.rekap.index') }}" class="text-xs font-semibold text-school-crimson">Lihat rekap →</a>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Progres Bahan Ajar</p>
@@ -28,6 +30,14 @@
             </div>
         </div>
 
+        <a href="{{ route('kepsek.rekap.laporan','jurnal') }}" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs hover:border-school-navy/40">
+            <div>
+                <h2 class="text-sm font-semibold text-school-navy">Jurnal Harian Guru</h2>
+                <p class="mt-1 text-sm text-slate-600">{{ $journalStats['Jumlah jurnal'] }} jurnal dari {{ $journalStats['Guru yang mencatat'] }} guru hari ini</p>
+            </div>
+            <span class="text-sm font-semibold text-school-crimson">Lihat jurnal →</span>
+        </a>
+
         {{-- Daftar Fitur Sidebar --}}
         <div>
             <h2 class="text-base font-bold text-slate-900">Fitur Kepala Sekolah</h2>
@@ -37,6 +47,8 @@
                 @foreach ($modules as $slug => $item)
                     @php
                         $moduleUrl = match ($slug) {
+                            'arsip' => route('kepsek.arsip.index'),
+                            'rekap-laporan' => route('kepsek.rekap.index'),
                             'data-pegawai' => route('pegawai.index'),
                             'jadwal-supervisi' => route('jadwal-supervisi.index'),
                             'penugasan' => route('penugasan.index'),

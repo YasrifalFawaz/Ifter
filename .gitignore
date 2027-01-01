@@ -27,7 +27,13 @@ Homestead.yaml
 Thumbs.db
 /docs
 /.claude
-/tests
+/tests/*
+!/tests/Feature/
+/tests/Feature/*
+!/tests/Feature/PresensiTest.php
+!/tests/Feature/RekapGuruTest.php
+!/tests/Feature/LaporanTest.php
+!/tests/Feature/ArsipTest.php
 .mcp.json
 boost.json
 CLAUDE.md

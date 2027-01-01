@@ -18,8 +18,8 @@
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Rekap Kehadiran Bulan Ini</p>
-                <p class="mt-2 text-2xl font-bold text-school-crimson">Belum Diinput</p>
-                <p class="mt-1 text-xs text-slate-500">Input berkala 1 bulan sekali</p>
+                <p class="mt-2 text-2xl font-bold text-school-crimson">{{ $currentAttendance ? ($currentAttendance->persentase_kehadiran !== null ? $currentAttendance->persentase_kehadiran.'%' : 'Terkirim') : 'Belum diunggah' }}</p>
+                <p class="mt-1 text-xs text-slate-500"><a href="{{ route('guru.presensi.index') }}" class="underline">{{ $currentAttendance ? 'Lihat presensi' : 'Unggah PDF bulan ini' }}</a></p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Penugasan Tambahan Aktif</p>
@@ -40,7 +40,9 @@
                             'jurnal-harian' => route('guru.jurnal-harian.index'),
                             'bahan-ajar' => route('guru.bahan-ajar.index'),
                             'penugasan-tambahan' => route('guru.penugasan-tambahan.index'),
+                            'presensi' => route('guru.presensi.index'),
                             'anekdot' => route('guru.anekdot.index'),
+                            'rekap-laporan' => route('guru.rekap.index'),
                             default => route('guru.module', $slug),
                         };
                     @endphp

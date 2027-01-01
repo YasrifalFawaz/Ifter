@@ -42,15 +42,15 @@
 </a>
 
 <a
-    href="{{ route('guru.module', 'presensi') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('presensi') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('guru.presensi.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('guru.presensi.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Presensi / Kehadiran</span>
 </a>
 
 <a
-    href="{{ route('guru.module', 'rekap-laporan') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ $isModule('rekap-laporan') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
+    href="{{ route('guru.rekap.index') }}"
+    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('guru.rekap.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
 >
     <span>Rekap &amp; Laporan</span>
 </a>

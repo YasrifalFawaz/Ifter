@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Kepsek;
 
 use App\Http\Controllers\Controller;
+use App\Support\RekapGuru;
+use App\Support\RekapJurnal;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -10,10 +12,12 @@ class DashboardController extends Controller
     /**
      * Display the Kepala Sekolah dashboard.
      */
-    public function index(): View
+    public function index(RekapGuru $report, RekapJurnal $journals): View
     {
         return view('kepsek.dashboard', [
             'modules' => $this->modules(),
+            'attendance' => $report->build(),
+            'journalStats' => $journals->build()['stats'],
         ]);
     }
 

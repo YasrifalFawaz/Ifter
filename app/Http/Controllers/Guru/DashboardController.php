@@ -14,6 +14,7 @@ class DashboardController extends Controller
     {
         return view('guru.dashboard', [
             'modules' => $this->modules(),
+            'currentAttendance' => request()->user()->rekapKehadiran()->where('tahun', now()->year)->where('periode_bulan', now()->month)->first(),
         ]);
     }
 
@@ -70,7 +71,7 @@ class DashboardController extends Controller
             'rekap-laporan' => [
                 'title' => 'Rekap dan Laporan',
                 'category' => 'Pelaporan',
-                'description' => 'Riwayat jurnal harian pribadi, rekap kehadiran, hasil penilaian supervisi, dan nilai tambahan.',
+                'description' => 'Lihat kehadiran, penugasan, hasil supervisi, dan jurnal harian Anda.',
             ],
         ];
     }

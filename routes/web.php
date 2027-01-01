@@ -9,11 +9,15 @@ use App\Http\Controllers\Guru\CatatanAnekdotController;
 use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\JurnalHarianController;
 use App\Http\Controllers\Guru\PenugasanTambahanController;
+use App\Http\Controllers\Guru\PresensiController;
 use App\Http\Controllers\JadwalSupervisiController;
+use App\Http\Controllers\Kepsek\ArsipSemesterController;
 use App\Http\Controllers\Kepsek\CatatanAnekdotController as KepsekCatatanAnekdotController;
 use App\Http\Controllers\Kepsek\DashboardController as KepsekDashboardController;
 use App\Http\Controllers\Kepsek\DokumenGuruController;
+use App\Http\Controllers\Kepsek\LaporanController;
 use App\Http\Controllers\Kepsek\PelaksanaanSupelController;
+use App\Http\Controllers\Kepsek\RekapKehadiranController;
 use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\SettingsController;
@@ -72,6 +76,31 @@ Route::middleware('auth')->group(function (): void {
             Route::delete('/{penugasan}', 'destroy')->name('destroy');
         });
 
+    foreach (['kepsek', 'guru'] as $role) {
+        Route::prefix($role)->middleware('role:'.$role)->name($role.'.')->group(function (): void {
+            Route::prefix('rekap-laporan/{laporan}')->whereIn('laporan', ['penugasan', 'supel', 'jurnal'])->name('rekap.')->controller(LaporanController::class)->group(function (): void {
+                Route::get('/', 'index')->name('laporan');
+                Route::get('/ekspor/{format}', 'index')->whereIn('format', ['pdf', 'xlsx'])->name('unduh');
+                Route::get('/{id}/{format?}', 'show')->whereNumber('id')->where('format', 'pdf')->name('detail');
+            });
+            Route::prefix('rekap-laporan')->name('rekap.')->controller(RekapKehadiranController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/ekspor/{format}', 'export')->whereIn('format', ['pdf', 'xlsx'])->name('export');
+                Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+                Route::get('/{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
+            });
+        });
+
+        Route::prefix($role.'/presensi')->middleware('role:'.$role)->name($role.'.presensi.')->controller(PresensiController::class)->group(function (): void {
+            Route::get('/', 'index')->name('index');
+            Route::post('/preview', 'preview')->middleware('throttle:10,1')->name('preview');
+            Route::post('/simpan', 'store')->name('store');
+            Route::post('/batal', 'cancel')->name('cancel');
+            Route::get('/{id}', 'show')->whereNumber('id')->name('show');
+            Route::get('/{id}/pdf', 'pdf')->whereNumber('id')->name('pdf');
+        });
+    }
+
     Route::prefix('kepsek')
         ->name('kepsek.')
         ->middleware('role:kepsek')
@@ -92,6 +121,17 @@ Route::middleware('auth')->group(function (): void {
             Route::get('/anekdot', [KepsekCatatanAnekdotController::class, 'index'])
                 ->middleware('permission:anekdot.view_all')
                 ->name('anekdot.index');
+            Route::prefix('arsip')->name('arsip.')->controller(ArsipSemesterController::class)->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/semester', 'semester')->name('semester');
+                Route::get('/dokumen/{key}/{action}', 'file')->whereIn('action', ['lihat', 'unduh'])->name('active-file');
+                Route::get('/konfirmasi', 'prepare')->name('prepare');
+                Route::post('/finalisasi', 'store')->name('store');
+                Route::get('/proses/{token}', 'progress')->name('progress');
+                Route::post('/proses/{token}/batal', 'cancel')->name('cancel');
+                Route::match(['get', 'post'], '/zip', 'zip')->name('zip');
+                Route::get('/versi/{versi}/{action}', 'finalFile')->whereIn('action', ['lihat', 'unduh'])->name('file');
+            });
             Route::get('/{module}', [KepsekDashboardController::class, 'module'])->name('module');
         });
 
@@ -121,6 +161,7 @@ Route::middleware('auth')->group(function (): void {
                 ->name('penugasan-tambahan.download-bukti');
             Route::get('/anekdot', [CatatanAnekdotController::class, 'index'])->name('anekdot.index');
             Route::post('/anekdot', [CatatanAnekdotController::class, 'store'])->name('anekdot.store');
+
             Route::get('/{module}', [GuruDashboardController::class, 'module'])->name('module');
         });
 

@@ -30,7 +30,9 @@
                             <h3 class="break-words text-sm font-bold text-slate-900">{{ $record->judul }}</h3>
                             <p class="mt-1 text-sm text-slate-600">{{ $record->guru->name }} · Semester {{ $record->semester }} · {{ $record->tahun_ajaran }}</p>
                         </div>
-                        <a href="{{ route('kepsek.dokumen-guru.download', $record) }}" class="rounded-xl bg-school-navy/10 px-3 py-2 text-sm font-semibold text-school-navy hover:bg-school-navy/15">Akses berkas</a>
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ route('kepsek.dokumen-guru.download', $record) }}" class="rounded-xl bg-school-navy/10 px-3 py-2 text-sm font-semibold text-school-navy hover:bg-school-navy/15">Akses berkas</a>
+                        </div>
                     </div>
                     @if ($record->catatan_supel)
                         <p class="mt-3 text-xs font-semibold text-slate-600">Catatan supervisi</p>

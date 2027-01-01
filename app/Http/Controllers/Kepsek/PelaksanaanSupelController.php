@@ -12,7 +12,9 @@ use App\Support\SupelInstruments;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class PelaksanaanSupelController extends Controller
@@ -28,7 +30,7 @@ class PelaksanaanSupelController extends Controller
         $selectedSemester = trim((string) $request->string('semester'));
 
         $schedules = JadwalSupervisi::query()
-            ->with(['guru', 'penilaian'])
+            ->with(['guru', 'penilaian', 'tahapan'])
             ->when($selectedGuruId !== null, fn (Builder $q) => $q->where('guru_id', $selectedGuruId))
             ->when($selectedSemester !== '', fn (Builder $q) => $q->where('semester', $selectedSemester))
             ->orderByDesc('tanggal_supervisi')
@@ -48,138 +50,128 @@ class PelaksanaanSupelController extends Controller
         ]);
     }
 
-    /**
-     * Display the 3-part Supel evaluation form for a supervision schedule.
-     */
-    public function show(JadwalSupervisi $jadwalSupervisi): View
+    public function show(Request $request, JadwalSupervisi $jadwalSupervisi): View
     {
         Gate::authorize('manage', PenilaianGuru::class);
 
-        $jadwalSupervisi->load(['guru', 'penilaian']);
+        $jadwalSupervisi->load(['guru', 'penilaian', 'tahapan']);
+        $stages = collect(array_keys(SupelInstruments::COUNTS))
+            ->mapWithKeys(fn (string $key): array => [$key => $jadwalSupervisi->tahap($key)]);
+        $active = $request->query('tahap', $stages->firstWhere('selesai', false)?->jenis ?? 'perencanaan');
+        abort_unless(is_string($active) && $stages->has($active), 404);
+
+        $groups = match ($active) {
+            'perencanaan' => [['items' => SupelInstruments::perencanaanItems()]],
+            'proses' => SupelInstruments::prosesGroups(),
+            'penilaian' => [['items' => SupelInstruments::penilaianItems()]],
+        };
 
         return view('kepsek.pelaksanaan-supel.show', [
             'jadwal' => $jadwalSupervisi,
             'penilaian' => $jadwalSupervisi->penilaian,
-            'perencanaanItems' => SupelInstruments::perencanaanItems(),
-            'prosesGroups' => SupelInstruments::prosesGroups(),
-            'penilaianItems' => SupelInstruments::penilaianItems(),
-            'kondisiDokumenOptions' => SupelInstruments::kondisiDokumenOptions(),
-            'kondisiProsesOptions' => SupelInstruments::kondisiProsesOptions(),
+            'stages' => $stages,
+            'active' => $active,
+            'groups' => $groups,
+            'options' => collect($active === 'proses' ? SupelInstruments::kondisiProsesOptions() : SupelInstruments::kondisiDokumenOptions())->sortKeys(),
         ]);
     }
 
-    /**
-     * Save or update the 3-part Supel evaluation scores for a supervision schedule.
-     */
     public function save(Request $request, JadwalSupervisi $jadwalSupervisi): RedirectResponse
     {
         Gate::authorize('manage', PenilaianGuru::class);
 
-        $validated = $request->validate([
-            'mapel' => ['nullable', 'string', 'max:100'],
-            'nilai_kehadiran' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'nilai_tambahan' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'catatan_kepsek' => ['nullable', 'string'],
-
-            'perencanaan_scores' => ['required', 'array'],
-            'perencanaan_scores.*' => ['required', 'integer', 'min:0', 'max:4'],
-            'perencanaan_deskripsi' => ['nullable', 'array'],
-            'perencanaan_catatan' => ['nullable', 'string'],
-            'perencanaan_tindak_lanjut' => ['nullable', 'string'],
-
-            'proses_scores' => ['required', 'array'],
-            'proses_scores.*' => ['required', 'integer', 'min:0', 'max:4'],
-            'proses_deskripsi' => ['nullable', 'array'],
-            'proses_catatan' => ['nullable', 'string'],
-            'proses_tindak_lanjut' => ['nullable', 'string'],
-
-            'penilaian_scores' => ['required', 'array'],
-            'penilaian_scores.*' => ['required', 'integer', 'min:0', 'max:4'],
-            'penilaian_deskripsi' => ['nullable', 'array'],
-            'penilaian_catatan' => ['nullable', 'string'],
-            'penilaian_tindak_lanjut' => ['nullable', 'string'],
+        $input = $request->validate([
+            'tahap' => ['required', 'in:'.implode(',', array_keys(SupelInstruments::COUNTS))],
+            'aksi' => ['required', 'in:draf,selesai'],
+        ]);
+        $key = $input['tahap'];
+        $finish = $input['aksi'] === 'selesai';
+        $count = SupelInstruments::COUNTS[$key];
+        $allowed = 'array:'.implode(',', range(1, $count));
+        $rules = [
+            $key.'_scores' => $finish ? ['required', $allowed, 'size:'.$count] : ['sometimes', $allowed],
+            $key.'_scores.*' => ['required', 'integer', 'between:0,4'],
+            $key.'_deskripsi' => ['sometimes', $allowed],
+            $key.'_deskripsi.*' => ['nullable', 'string'],
+            $key.'_catatan' => ['nullable', 'string'],
+            $key.'_tindak_lanjut' => ['nullable', 'string'],
+        ];
+        if ($key === 'penilaian') {
+            $rules['nilai_kehadiran'] = $rules['nilai_tambahan'] = ['nullable', 'numeric', 'between:0,100'];
+            $rules['catatan_kepsek'] = ['nullable', 'string'];
+        }
+        $data = $request->validate($rules, [
+            $key.'_scores.required' => 'Isi seluruh skor atau simpan sebagai draf.',
+            $key.'_scores.size' => "Lengkapi seluruh $count skor atau simpan sebagai draf.",
         ]);
 
-        $perencanaanResult = SupelInstruments::calculateScore(
-            $validated['perencanaan_scores'],
-            count(SupelInstruments::perencanaanItems()),
-        );
-        $prosesResult = SupelInstruments::calculateScore(
-            $validated['proses_scores'],
-            48,
-        );
-        $penilaianResult = SupelInstruments::calculateScore(
-            $validated['penilaian_scores'],
-            count(SupelInstruments::penilaianItems()),
-        );
+        DB::transaction(function () use ($jadwalSupervisi, $key, $finish, $data): void {
+            $schedule = JadwalSupervisi::query()->lockForUpdate()->findOrFail($jadwalSupervisi->id);
+            $schedule->load(['penilaian', 'tahapan']);
+            $stage = $schedule->tahap($key);
+            if ($stage->selesai && ! $finish) {
+                throw ValidationException::withMessages(['aksi' => 'Tahap yang selesai tidak dapat dikembalikan menjadi draf.']);
+            }
 
-        $penilaian = PenilaianGuru::query()->updateOrCreate(
-            ['jadwal_supervisi_id' => $jadwalSupervisi->id],
-            [
-                'guru_id' => $jadwalSupervisi->guru_id,
-                'mapel' => $validated['mapel'] ?? null,
-                'nilai_perencanaan' => $perencanaanResult['nilai'],
-                'nilai_proses' => $prosesResult['nilai'],
-                'nilai_penilaian' => $penilaianResult['nilai'],
-                'skor_perencanaan' => $perencanaanResult['sp'],
-                'skor_proses' => $prosesResult['sp'],
-                'skor_penilaian' => $penilaianResult['sp'],
-                'nilai_bahan_ajar' => $perencanaanResult['nilai'],
-                'nilai_kbm' => $prosesResult['nilai'],
-                'nilai_kehadiran' => (float) ($validated['nilai_kehadiran'] ?? 0),
-                'nilai_tambahan' => (float) ($validated['nilai_tambahan'] ?? 0),
-                'catatan_kepsek' => $validated['catatan_kepsek'] ?? null,
-                'detail_perencanaan' => [
-                    'scores' => $this->normalizeScores($validated['perencanaan_scores'], 16),
-                    'deskripsi' => $validated['perencanaan_deskripsi'] ?? [],
-                    'catatan' => $validated['perencanaan_catatan'] ?? null,
-                    'tindak_lanjut' => $validated['perencanaan_tindak_lanjut'] ?? null,
-                ],
-                'detail_proses' => [
-                    'scores' => $this->normalizeScores($validated['proses_scores'], 48),
-                    'deskripsi' => $validated['proses_deskripsi'] ?? [],
-                    'catatan' => $validated['proses_catatan'] ?? null,
-                    'tindak_lanjut' => $validated['proses_tindak_lanjut'] ?? null,
-                ],
-                'detail_penilaian' => [
-                    'scores' => $this->normalizeScores($validated['penilaian_scores'], 10),
-                    'deskripsi' => $validated['penilaian_deskripsi'] ?? [],
-                    'catatan' => $validated['penilaian_catatan'] ?? null,
-                    'tindak_lanjut' => $validated['penilaian_tindak_lanjut'] ?? null,
-                ],
-            ],
-        );
+            $date = $schedule->tanggalTahap($key)?->toDateString();
+            if ($finish && ! $date) {
+                throw ValidationException::withMessages(['tahap' => 'Lengkapi tanggal tahap ini di Jadwal Supervisi terlebih dahulu.']);
+            }
 
-        AuditLog::record(
-            action: 'supel.saved',
-            auditable: $penilaian,
-            newValues: [
-                'guru_id' => $jadwalSupervisi->guru_id,
-                'nilai_perencanaan' => $perencanaanResult['nilai'],
-                'nilai_proses' => $prosesResult['nilai'],
-                'nilai_penilaian' => $penilaianResult['nilai'],
-            ],
-        );
+            $detail = [
+                'scores' => array_map('intval', $data[$key.'_scores'] ?? []),
+                'deskripsi' => $data[$key.'_deskripsi'] ?? [],
+                'catatan' => $data[$key.'_catatan'] ?? null,
+                'tindak_lanjut' => $data[$key.'_tindak_lanjut'] ?? null,
+            ];
+            if ($key === 'perencanaan') {
+                $detail['mapel'] = $stage->detail['mapel'] ?? $schedule->penilaian?->mapel;
+            }
+            if ($key === 'penilaian') {
+                $detail['nilai_kehadiran'] = $data['nilai_kehadiran'] ?? 0;
+                $detail['nilai_tambahan'] = $data['nilai_tambahan'] ?? 0;
+                $detail['catatan_kepsek'] = $data['catatan_kepsek'] ?? null;
+            }
 
-        return redirect()
-            ->route('kepsek.pelaksanaan-supel.show', $jadwalSupervisi)
-            ->with('status', 'Hasil Pelaksanaan Supervisi (3 instrumen) berhasil disimpan.');
+            $stage->fill(['tanggal_pelaksanaan' => $date, 'selesai' => $finish, 'detail' => $detail]);
+            $schedule->tahapan()->save($stage);
+            AuditLog::record('supel.tahap_saved', $stage, newValues: ['jenis' => $key, 'selesai' => $finish, 'tanggal' => $date]);
+
+            $schedule->load('tahapan');
+            if ($schedule->penilaian || $schedule->tahapan->where('selesai', true)->count() === count(SupelInstruments::COUNTS)) {
+                $this->publish($schedule);
+            }
+        });
+
+        return to_route('kepsek.pelaksanaan-supel.show', [$jadwalSupervisi, 'tahap' => $key])
+            ->with('status', ($finish ? 'Tahap ' : 'Draf ').$key.' berhasil disimpan.');
     }
 
-    /**
-     * Normalize integer score map for items 1..N.
-     *
-     * @param  array<int|string, int|string>  $rawScores
-     * @return array<int, int>
-     */
-    private function normalizeScores(array $rawScores, int $count): array
+    private function publish(JadwalSupervisi $schedule): void
     {
-        $normalized = [];
-
-        for ($i = 1; $i <= $count; $i++) {
-            $normalized[$i] = max(0, min(4, (int) ($rawScores[$i] ?? $rawScores[(string) $i] ?? 0)));
+        $result = $schedule->penilaian ?? new PenilaianGuru(['guru_id' => $schedule->guru_id]);
+        foreach ($schedule->tahapan as $stage) {
+            $key = $stage->jenis;
+            $scores = $stage->result();
+            $detail = $stage->detail;
+            $result->{'nilai_'.$key} = $scores['nilai'];
+            $result->{'skor_'.$key} = $scores['sp'];
+            if ($key === 'perencanaan') {
+                $result->nilai_bahan_ajar = $scores['nilai'];
+                $result->mapel = $detail['mapel'] ?? $result->mapel;
+            } elseif ($key === 'proses') {
+                $result->nilai_kbm = $scores['nilai'];
+            } else {
+                $result->nilai_kehadiran = $detail['nilai_kehadiran'];
+                $result->nilai_tambahan = $detail['nilai_tambahan'];
+                $result->catatan_kepsek = $detail['catatan_kepsek'];
+            }
+            unset($detail['mapel'], $detail['nilai_kehadiran'], $detail['nilai_tambahan'], $detail['catatan_kepsek']);
+            $detail['tanggal_pelaksanaan'] = $stage->tanggal_pelaksanaan->toDateString();
+            $result->{'detail_'.$key} = $detail;
         }
 
-        return $normalized;
+        $schedule->penilaian()->save($result);
+        AuditLog::record('supel.saved', $result, newValues: $result->only(['guru_id', 'nilai_perencanaan', 'nilai_proses', 'nilai_penilaian']));
     }
 }

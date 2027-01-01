@@ -5,9 +5,11 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
-#[Fillable(['guru_id', 'kelas', 'tanggal_supervisi', 'semester', 'tahun_ajaran'])]
+#[Fillable(['guru_id', 'kelas', 'tanggal_supervisi', 'tanggal_proses', 'tanggal_penilaian', 'semester', 'tahun_ajaran'])]
 class JadwalSupervisi extends Model
 {
     /**
@@ -26,6 +28,8 @@ class JadwalSupervisi extends Model
     {
         return [
             'tanggal_supervisi' => 'datetime',
+            'tanggal_proses' => 'datetime',
+            'tanggal_penilaian' => 'datetime',
         ];
     }
 
@@ -47,5 +51,43 @@ class JadwalSupervisi extends Model
     public function penilaian(): HasOne
     {
         return $this->hasOne(PenilaianGuru::class, 'jadwal_supervisi_id');
+    }
+
+    /** @return HasMany<TahapanSupel, $this> */
+    public function tahapan(): HasMany
+    {
+        return $this->hasMany(TahapanSupel::class, 'jadwal_supervisi_id');
+    }
+
+    public function tanggalTahap(string $jenis): ?Carbon
+    {
+        if ($this->tanggal_proses === null && $this->tanggal_penilaian === null) {
+            $legacyDate = $this->tahapan->firstWhere('jenis', $jenis)?->tanggal_pelaksanaan;
+            if ($legacyDate && ($jenis !== 'perencanaan' || ! $legacyDate->isSameDay($this->tanggal_supervisi))) {
+                return $legacyDate;
+            }
+        }
+
+        return match ($jenis) {
+            'perencanaan' => $this->tanggal_supervisi,
+            'proses' => $this->tanggal_proses,
+            'penilaian' => $this->tanggal_penilaian,
+        };
+    }
+
+    public function tahap(string $jenis): TahapanSupel
+    {
+        $stage = $this->tahapan->firstWhere('jenis', $jenis);
+        if ($stage) {
+            return $stage;
+        }
+
+        $result = $this->penilaian;
+
+        return new TahapanSupel([
+            'jenis' => $jenis,
+            'selesai' => $result !== null,
+            'detail' => $result?->{'detail_'.$jenis} ?? [],
+        ]);
     }
 }

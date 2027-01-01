@@ -23,9 +23,7 @@
     ] : [
         'Nama guru'=>$schedule->guru->name,
         'Kelas'=>$schedule->kelas,
-        'Mata pelajaran'=>$result?->mapel,
-        'Tanggal supervisi'=>$schedule->tanggal_supervisi->format('d/m/Y'),
-        'Status'=>$result?'Sudah Dinilai':'Terjadwal',
+        'Status'=>$status,
     ];
 @endphp
 <dl class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-sm sm:grid-cols-3">
@@ -39,23 +37,28 @@
         <a class="font-semibold text-school-crimson" href="{{ route(($personal ?? false) ? 'guru.penugasan-tambahan.download-bukti' : 'penugasan.bukti',$task) }}" target="_blank" rel="noopener">Lihat bukti ↗</a>
     @endif
 </dl>
-@if($tab==='supel' && $result)
+@if($tab==='supel')
     <div class="grid gap-3 sm:grid-cols-3">
         @foreach($sections as $section)
             <div class="rounded-xl border border-slate-200 bg-white p-4">
                 <p class="text-sm text-slate-500">{{ $section['label'] }}</p>
-                <strong class="text-xl text-school-navy">{{ $section['value'] ?? '—' }}</strong>
+                <p class="text-xs text-slate-500">{{ $section['date']==='—' ? 'Tanggal belum tersedia' : 'Pelaksanaan '.$section['date'] }}</p>
+                <strong class="text-xl text-school-navy">{{ $section['display'] }}</strong>
+                @if($section['predicate'])
+                    <span class="text-sm">{{ $section['predicate']['label'] }}</span>
+                @endif
             </div>
         @endforeach
     </div>
     @foreach($sections as $section)
+        @continue($section['value'] === null)
         @if($printing)
-            <h2>{{ $section['label'] }}</h2>
+            <h2 style="break-before:page">{{ $section['label'] }}</h2>
         @else
             <details class="rounded-2xl border border-slate-200 bg-white p-4" @if($loop->first) open @endif>
                 <summary class="cursor-pointer font-semibold text-school-navy">{{ $section['label'] }}</summary>
         @endif
-        <p class="my-3 text-sm">Total skor {{ $section['score'] ?? '—' }} · Nilai {{ $section['value'] ?? '—' }}</p>
+        <p class="my-3 text-sm">Tanggal {{ $section['date'] }} · Total skor {{ $section['score'] ?? '—' }} / {{ $section['maximum'] }} · Nilai {{ $section['display'] }} · {{ $section['predicate']['label'] }}</p>
         <div class="overflow-x-auto">
             <table class="instrument w-full min-w-[560px] text-left text-sm">
                 <thead class="bg-slate-50"><tr>
@@ -80,9 +83,11 @@
         </dl>
         @unless($printing)</details>@endunless
     @endforeach
+    @if($result)
     <section class="rounded-xl border border-slate-200 bg-white p-5">
         <h3 class="font-semibold text-school-navy">Catatan Kepala Sekolah</h3>
         <p class="mt-2 whitespace-pre-line break-words text-sm">{{ $result->catatan_kepsek ?? '—' }}</p>
     </section>
+    @endif
 @endif
 @endif

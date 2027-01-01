@@ -106,7 +106,7 @@
         @if($personal && !$tasks && $assessed->count() > 1)
             <nav class="mb-4 flex flex-wrap gap-3 text-sm" aria-label="Pilih hasil supervisi">
                 @foreach($assessed as $assessment)
-                    <a href="{{ route('guru.rekap.laporan', ['jadwal'=>$assessment['id']]+$params) }}" class="rounded-lg px-3 py-2 {{ $selected['id']===$assessment['id'] ? 'bg-school-navy text-white' : 'bg-slate-100 text-school-navy' }}">{{ $assessment['cells'][0] }} · {{ $assessment['cells'][1] }}</a>
+                    <a href="{{ route('guru.rekap.laporan', ['jadwal'=>$assessment['id']]+$params) }}" class="rounded-lg px-3 py-2 {{ $selected['id']===$assessment['id'] ? 'bg-school-navy text-white' : 'bg-slate-100 text-school-navy' }}">{{ $assessment['cells'][0] }} · {{ $assessment['stages']['perencanaan']['date'] }}</a>
                 @endforeach
             </nav>
         @endif
@@ -119,7 +119,7 @@
             @endforeach
         </dl>
         @isset($progress)
-            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span>Guru sudah dinilai</span><strong>{{ $progress }}%</strong></div>
+            <div class="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm"><span>{{ $stats['Selesai'] }} dari {{ $stats['Total guru'] }} guru selesai</span><strong>{{ $progress }}%</strong></div>
             <progress class="h-2 w-full accent-emerald-600" max="100" value="{{ $progress }}"></progress>
         @endisset
         <p class="mt-3 text-xs text-slate-500">{{ $note }}</p>
@@ -147,7 +147,11 @@
                             @foreach($row['cells'] as $index=>$value)
                                 <td class="p-3">
                                     @if(!$mode && $loop->last)
-                                        <span class="rounded-full px-2 py-1 text-xs font-semibold {{ $value===$statuses[2]?'bg-emerald-50 text-emerald-800':($value===$statuses[0]?'bg-red-50 text-red-800':'bg-amber-50 text-amber-800') }}">{{ $value }}</span>
+                                        <span class="rounded-full px-2 py-1 text-xs font-semibold {{ ($row['status'] ?? $value)===$statuses[2]?'bg-emerald-50 text-emerald-800':($value===$statuses[0]?'bg-red-50 text-red-800':'bg-amber-50 text-amber-800') }}">{{ $value }}</span>
+                                    @elseif(!$tasks && $index >= ($personal ? 1 : 2))
+                                        @php([$score, $date] = explode("\n", $value, 2))
+                                        <span class="font-semibold {{ $score==='Draf'?'text-amber-700':'text-school-navy' }}">{{ $score }}</span>
+                                        <span class="mt-1 block text-xs text-slate-500">{{ $date }}</span>
                                     @elseif($tasks && !$mode && $index===($personal ? 1 : 3))
                                         <p class="w-56 whitespace-normal break-words">{{ \Illuminate\Support\Str::limit($value,100) }}</p>
                                     @else

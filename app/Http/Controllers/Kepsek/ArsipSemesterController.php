@@ -176,6 +176,7 @@ class ArsipSemesterController extends Controller
         $scope = $this->scope($request);
         $final = $this->finalFor($scope, null);
         [$items,$warnings] = $this->sources->plan($scope);
+        $supelStats = collect($items)->firstWhere('meta.kategori', 'supel')['data']['stats'] ?? null;
         $changes = $this->changes($items, $final);
         $groups = collect($items)->countBy('meta.kategori');
         $signature = $this->storage->signature($items);
@@ -186,7 +187,7 @@ class ArsipSemesterController extends Controller
             Cache::put($this->key($token), ['scope' => $scope, 'revision' => $final?->versi ?? 0, 'signature' => $signature, 'total' => count($items), 'done' => 0], now()->addMinutes(30));
         }
 
-        return view('kepsek.arsip.finalisasi', compact('scope', 'groups', 'changes', 'warnings', 'token', 'final', 'ready', 'ongoing'));
+        return view('kepsek.arsip.finalisasi', compact('scope', 'groups', 'changes', 'warnings', 'token', 'final', 'ready', 'ongoing', 'supelStats'));
     }
 
     private function key(string $token): string

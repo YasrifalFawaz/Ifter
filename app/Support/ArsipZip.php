@@ -25,7 +25,10 @@ class ArsipZip
         if ($m['periode_bulan']) {
             $parts[] = sprintf('%02d_', $m['periode_bulan']).PresensiPdf::MONTHS[$m['periode_bulan']];
         }
-        if ($m['nama_pegawai']) {
+        if ($m['kategori'] === 'supel' && $m['jenis_dokumen'] === 'individual') {
+            $parts[] = 'Hasil_Individual';
+            $m['nama_dokumen'] = $m['nama_pegawai'].' '.$m['nama_dokumen'];
+        } elseif ($m['nama_pegawai']) {
             $parts[] = substr(Str::slug($m['nama_pegawai'], '_'), 0, 38).'_'.$m['pegawai_id'];
         }
         $suffix = $version->exists ? $version->arsip_id.'_V'.$version->versi : 'aktif_'.substr($version->arsip_id, 0, 16);

@@ -4,6 +4,8 @@ namespace App\Support;
 
 class SupelInstruments
 {
+    public const COUNTS = ['perencanaan' => 16, 'proses' => 48, 'penilaian' => 10];
+
     /**
      * Get the rating scale options for Perencanaan and Penilaian.
      *

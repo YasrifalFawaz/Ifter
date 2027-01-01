@@ -64,6 +64,9 @@
     </div>
     <section id="dokumen" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
         <h3 class="font-bold text-school-navy">{{ $categories[$category]??'Semua dokumen' }} ({{ $rows->total() }})</h3>
+        @if($category === 'supel' && !$final)
+            <p class="text-sm text-slate-600">Rekap PDF dan Excel mencakup semua status. PDF individual tersedia untuk setiap jadwal yang selesai 3/3.</p>
+        @endif
         <form action="{{ route('kepsek.arsip.semester') }}#dokumen" class="flex flex-wrap items-center gap-2">
             @foreach($params as $key=>$value)<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endforeach
             <input type="search" class="{{ $field }} min-w-40 flex-1" name="cari" placeholder="Cari dokumen atau pegawai" value="{{ request('cari') }}">

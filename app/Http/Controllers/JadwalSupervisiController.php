@@ -8,7 +8,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class JadwalSupervisiController extends Controller
@@ -23,7 +25,7 @@ class JadwalSupervisiController extends Controller
         $selectedGuruId = $request->integer('guru_id') ?: null;
 
         $schedules = JadwalSupervisi::query()
-            ->with(['guru', 'penilaian'])
+            ->with(['guru', 'penilaian', 'tahapan:id,jadwal_supervisi_id,jenis,tanggal_pelaksanaan'])
             ->when($selectedSemester !== '', fn (Builder $q) => $q->where('semester', $selectedSemester))
             ->when($selectedTahunAjaran !== '', fn (Builder $q) => $q->where('tahun_ajaran', $selectedTahunAjaran))
             ->when($selectedGuruId !== null, fn (Builder $q) => $q->where('guru_id', $selectedGuruId))
@@ -81,7 +83,25 @@ class JadwalSupervisiController extends Controller
     {
         $validated = $this->validateSchedule($request);
 
-        $jadwalSupervisi->update($validated);
+        if ((int) $validated['guru_id'] !== $jadwalSupervisi->guru_id
+            && ($jadwalSupervisi->tahapan()->exists() || $jadwalSupervisi->penilaian()->exists())) {
+            return to_route('jadwal-supervisi.index')->with('error', 'Guru tidak dapat diganti setelah supervisi dimulai.');
+        }
+
+        DB::transaction(function () use ($jadwalSupervisi, $validated): void {
+            $schedule = JadwalSupervisi::query()->lockForUpdate()->findOrFail($jadwalSupervisi->id);
+            $schedule->update($validated);
+            $result = $schedule->penilaian;
+            foreach ($schedule->tahapan as $stage) {
+                $date = $schedule->tanggalTahap($stage->jenis)->toDateString();
+                $stage->update(['tanggal_pelaksanaan' => $date]);
+                if ($result) {
+                    $field = 'detail_'.$stage->jenis;
+                    $result->{$field} = array_replace($result->{$field} ?? [], ['tanggal_pelaksanaan' => $date]);
+                }
+            }
+            $result?->save();
+        });
 
         return to_route('jadwal-supervisi.index')
             ->with('status', 'Jadwal supervisi berhasil diperbarui.');
@@ -92,7 +112,7 @@ class JadwalSupervisiController extends Controller
      */
     public function destroy(JadwalSupervisi $jadwalSupervisi): RedirectResponse
     {
-        if ($jadwalSupervisi->penilaian()->exists()) {
+        if ($jadwalSupervisi->penilaian()->exists() || $jadwalSupervisi->tahapan()->exists()) {
             return to_route('jadwal-supervisi.index')
                 ->with('error', 'Jadwal supervisi tidak dapat dihapus karena sudah memiliki data penilaian.');
         }
@@ -110,7 +130,7 @@ class JadwalSupervisiController extends Controller
      */
     private function validateSchedule(Request $request): array
     {
-        return $request->validate(
+        $validated = $request->validate(
             [
                 'guru_id' => [
                     'required',
@@ -118,7 +138,9 @@ class JadwalSupervisiController extends Controller
                     Rule::exists('users', 'id')->where('role', UserRole::Guru->value),
                 ],
                 'kelas' => ['required', 'string', 'max:32'],
-                'tanggal_supervisi' => ['required', 'date'],
+                'tanggal_perencanaan' => ['required', 'date_format:Y-m-d\TH:i'],
+                'tanggal_proses' => ['required', 'date_format:Y-m-d\TH:i'],
+                'tanggal_penilaian' => ['required', 'date_format:Y-m-d\TH:i'],
                 'semester' => ['required', Rule::in(['Ganjil', 'Genap'])],
                 'tahun_ajaran' => ['required', 'string', 'max:20'],
             ],
@@ -126,12 +148,26 @@ class JadwalSupervisiController extends Controller
                 'guru_id.required' => 'Guru wajib dipilih.',
                 'guru_id.exists' => 'Pengguna yang dipilih harus berperan sebagai Guru.',
                 'kelas.required' => 'Kelas wajib diisi.',
-                'tanggal_supervisi.required' => 'Tanggal dan jam supervisi wajib diisi.',
-                'tanggal_supervisi.date' => 'Format tanggal dan jam supervisi tidak valid.',
+                'date_format' => 'Format tanggal dan jam :attribute tidak valid.',
+                'required' => 'Kolom :attribute wajib diisi.',
                 'semester.required' => 'Semester wajib dipilih.',
                 'semester.in' => 'Semester harus Ganjil atau Genap.',
                 'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
             ],
         );
+
+        $days = [];
+        foreach (['tanggal_perencanaan', 'tanggal_proses', 'tanggal_penilaian'] as $field) {
+            $day = substr($validated[$field], 0, 10);
+            if (isset($days[$day])) {
+                throw ValidationException::withMessages([$field => 'Tanggal Perencanaan, Proses, dan Penilaian harus berbeda, meskipun jamnya berbeda.']);
+            }
+            $days[$day] = true;
+        }
+
+        $validated['tanggal_supervisi'] = $validated['tanggal_perencanaan'];
+        unset($validated['tanggal_perencanaan']);
+
+        return $validated;
     }
 }

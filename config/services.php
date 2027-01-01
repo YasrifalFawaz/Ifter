@@ -1,8 +1,17 @@
 <?php
 
+$browser = 'google-chrome';
+if (PHP_OS_FAMILY === 'Windows') {
+    $browser = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+    $edge = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+    if (! is_file($browser) && is_file($edge)) {
+        $browser = $edge;
+    }
+}
+
 return [
     'presensi' => [
-        'chrome' => env('CHROME_PATH', PHP_OS_FAMILY === 'Windows' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : 'google-chrome'),
+        'chrome' => env('CHROME_PATH', $browser),
         'binary' => env('PDFTOTEXT_PATH', is_file('C:/laragon/bin/git/mingw64/bin/pdftotext.exe') ? 'C:/laragon/bin/git/mingw64/bin/pdftotext.exe' : 'pdftotext'),
     ],
 

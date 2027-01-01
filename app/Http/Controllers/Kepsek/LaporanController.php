@@ -102,12 +102,18 @@ class LaporanController extends Controller
             $data += ['title' => 'Detail Penugasan', 'period' => $task->created_at->format('d/m/Y'), 'task' => $task, 'status' => $this->tasks->status($task)];
         } else {
             $schedule = ($personal ? $user->jadwalSupervisi() : JadwalSupervisi::query())
-                ->with(['guru', 'penilaian' => fn ($query) => $query->when($personal, fn ($result) => $result->where('guru_id', $user->id))])->findOrFail($id);
+                ->with(['guru', 'tahapan', 'penilaian' => fn ($query) => $query->when($personal, fn ($result) => $result->where('guru_id', $user->id))])->findOrFail($id);
             $result = $schedule->penilaian;
-            $data += ['title' => 'Hasil Supel Individual', 'period' => 'Semester '.$schedule->semester.' '.$schedule->tahun_ajaran, 'schedule' => $schedule, 'result' => $result, 'sections' => $result ? $this->supervision->instruments($result) : []];
+            abort_if($format && ! $result, 404);
+            $data += ['title' => 'Hasil Supel Individual', 'period' => 'Semester '.$schedule->semester.' '.$schedule->tahun_ajaran, 'schedule' => $schedule, 'result' => $result, 'status' => $this->supervision->progressLabel($schedule), 'sections' => $this->supervision->instruments($schedule, $personal)];
         }
         if ($format) {
-            return $this->export->download($data, 'pdf');
+            $pdf = $this->export->download($data, 'pdf');
+            if ($laporan === 'supel' && $request->boolean('cetak')) {
+                $pdf->headers->set('Content-Disposition', 'inline; filename="hasil-supel-'.$id.'.pdf"');
+            }
+
+            return $pdf;
         }
 
         return view('kepsek.rekap.detail', $data);

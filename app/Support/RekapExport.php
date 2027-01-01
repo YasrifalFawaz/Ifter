@@ -70,14 +70,35 @@ class RekapExport
         $zip['_rels/.rels'] = $prefix.'officeDocument" Target="xl/workbook.xml"/></Relationships>';
         $zip['xl/workbook.xml'] = '<workbook xmlns="'.$main.'" xmlns:r="'.$rel.'"><sheets><sheet name="'.ucfirst($data['tab']).'" sheetId="1" r:id="rId1"/></sheets></workbook>';
         $zip['xl/_rels/workbook.xml.rels'] = $prefix.'worksheet" Target="worksheets/sheet1.xml"/></Relationships>';
+        if ($data['tab'] === 'supel') {
+            $personal = $data['personal'] ?? false;
+            $headers = $personal ? ['Kelas'] : ['Nama guru', 'Kelas'];
+            foreach (array_keys(SupelInstruments::COUNTS) as $key) {
+                $headers[] = 'Tanggal '.$key;
+                $headers[] = 'Nilai '.$key;
+                $headers[] = 'Predikat '.$key;
+            }
+            $data['headers'] = [...$headers, 'Status'];
+            $data['rows'] = $data['rows']->map(function (array $row) use ($personal): array {
+                $cells = array_slice($row['cells'], 0, $personal ? 1 : 2);
+                foreach ($row['stages'] as $stage) {
+                    $cells[] = $stage['date'];
+                    $cells[] = $stage['value'] === null ? $stage['display'] : (float) $stage['value'];
+                    $cells[] = $stage['predicate']['grade'] ?? '—';
+                }
+                $cells[] = end($row['cells']);
+
+                return ['cells' => $cells];
+            });
+        }
         $rows = [[$data['title']], [$data['description']], [$data['summary']], ['Dicetak '.$data['printed']], $data['headers'], ...$data['rows']->pluck('cells')->all()];
-        $xml = '<worksheet xmlns="'.$main.'"><cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="9" width="18" customWidth="1"/></cols><sheetData>';
+        $xml = '<worksheet xmlns="'.$main.'"><cols><col min="1" max="1" width="38" customWidth="1"/><col min="2" max="12" width="24" customWidth="1"/></cols><sheetData>';
         foreach ($rows as $index => $cells) {
             $xml .= '<row r="'.($index + 1).'">';
             foreach ($cells as $column => $value) {
                 $ref = chr(65 + $column).($index + 1);
                 $text = htmlspecialchars((string) $value, ENT_XML1 | ENT_DISALLOWED | ENT_SUBSTITUTE, 'UTF-8');
-                $xml .= is_int($value) ? '<c r="'.$ref.'"><v>'.$value.'</v></c>' : '<c r="'.$ref.'" t="inlineStr"><is><t>'.$text.'</t></is></c>';
+                $xml .= (is_int($value) || is_float($value)) ? '<c r="'.$ref.'"><v>'.$value.'</v></c>' : '<c r="'.$ref.'" t="inlineStr"><is><t>'.$text.'</t></is></c>';
             }
             $xml .= '</row>';
         }

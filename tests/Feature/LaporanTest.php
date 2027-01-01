@@ -108,12 +108,34 @@ class LaporanTest extends TestCase
     {
         $url = route('kepsek.rekap.laporan', 'supel');
         $other = $this->guru->jadwalSupervisi()->create(['kelas' => 'IV B', 'semester' => 'Ganjil', 'tahun_ajaran' => '2026/2027', 'tanggal_supervisi' => '2026-12-02']);
-        $this->get($url)->assertOk()->assertSee('89.25')->assertSee('Yuni')->assertViewHas('progress', 50)->assertViewHas('rows', fn ($rows) => $rows->total() === 3);
-        $this->get($url.'?kelas=IV%20B')->assertOk()->assertDontSee('89.25')->assertDontSee('Yuni')->assertViewHas('stats', fn ($stats) => $stats['Terjadwal'] === 1);
+        $this->get($url)->assertOk()->assertSee('89.25')->assertSee('Yuni')->assertViewHas('progress', 0)->assertViewHas('rows', fn ($rows) => $rows->total() === 3);
+        $this->get($url.'?kelas=IV%20B')->assertOk()->assertDontSee('89.25')->assertDontSee('Yuni')->assertViewHas('stats', fn ($stats) => $stats['Belum Dimulai'] === 1);
         $this->get($url.'?semester=Genap')->assertDontSee('89.25');
         $this->get($url.'?status=Belum%20Dijadwalkan')->assertSee('Yuni')->assertDontSee('Rina Sari');
         $this->get(route('kepsek.rekap.detail', ['supel', $other->id]))->assertOk()->assertSee('Terjadwal');
         $this->get(route('kepsek.rekap.detail', ['supel', $this->schedule->id]))->assertOk()->assertSee('Hasil pengamatan')->assertSee('Lengkap')->assertSee('Diskusi berikutnya')->assertSee('Remedial / Pengayaan')->assertViewHas('sections', fn ($sections) => array_map(fn ($section) => count($section['items']), $sections) === [16, 48, 10]);
+    }
+
+    public function test_partial_supel_shows_only_completed_scores_and_excludes_draft_notes(): void
+    {
+        $schedule = $this->guru->jadwalSupervisi()->create([
+            'kelas' => 'VI', 'tahun_ajaran' => '2026/2027', 'semester' => 'Ganjil',
+            'tanggal_supervisi' => '2026-11-01', 'tanggal_proses' => '2026-11-08', 'tanggal_penilaian' => '2026-11-22',
+        ]);
+        $schedule->tahapan()->create(['jenis' => 'perencanaan', 'selesai' => true, 'detail' => [
+            'scores' => array_fill(1, 16, 3), 'catatan' => 'Sudah lengkap',
+        ]]);
+        $schedule->tahapan()->create(['jenis' => 'proses', 'selesai' => false, 'detail' => [
+            'scores' => [1 => 4], 'catatan' => 'Catatan privat draf',
+        ]]);
+        $this->get(route('kepsek.rekap.laporan', ['supel', 'status' => 'Dalam Proses']))
+            ->assertOk()->assertSee('01/11/2026')->assertSee('08/11/2026')->assertSee('22/11/2026')
+            ->assertSee('75.00 (B)')->assertSee('Draf')->assertSee('Dalam Proses 1/3')->assertDontSee('89.25');
+        $this->get(route('kepsek.rekap.detail', ['supel', $schedule->id]))
+            ->assertOk()->assertSee('Sudah lengkap')->assertDontSee('Catatan privat draf')->assertDontSee('Unduh PDF');
+        $this->get(route('kepsek.rekap.detail', ['supel', $schedule->id, 'pdf']))->assertNotFound();
+        $this->actingAs($this->guru)->get(route('guru.rekap.detail', ['supel', $schedule->id]))
+            ->assertOk()->assertDontSee('Sudah lengkap')->assertDontSee('Catatan privat draf');
     }
 
     public function test_reports_only_available_to_principal(): void
@@ -197,6 +219,11 @@ class LaporanTest extends TestCase
                 $xml = $archive['xl/worksheets/sheet1.xml']->getContent();
                 unset($archive);
                 $this->assertStringContainsString($expected, $xml);
+                if ($tab === 'supel') {
+                    $this->assertStringContainsString('Tanggal proses', $xml);
+                    $this->assertStringContainsString('Predikat penilaian', $xml);
+                    $this->assertStringContainsString('<v>89.25</v>', $xml);
+                }
                 $this->assertNotFalse(simplexml_load_string($xml));
             } finally {
                 unlink($path);

@@ -40,6 +40,22 @@ class ArsipTest extends TestCase
         $this->post(route('kepsek.arsip.store'), ['token' => $preview->viewData('token'), 'setuju' => 1])->assertRedirect()->assertSessionHasNoErrors();
     }
 
+    public function test_supel_warning_allows_finalization_without_archiving_partial_individual_results(): void
+    {
+        $schedule = $this->guru->jadwalSupervisi()->create($this->scope + [
+            'kelas' => 'V', 'tanggal_supervisi' => '2026-11-03', 'tanggal_proses' => '2026-11-09', 'tanggal_penilaian' => '2026-11-17',
+        ]);
+        $schedule->tahapan()->create(['jenis' => 'proses', 'detail' => ['catatan' => 'Draf']]);
+        $this->get(route('kepsek.arsip.prepare', $this->scope))->assertOk()->assertSee('Supervisi belum lengkap')
+            ->assertSee('1 dalam proses')->assertViewHas('ready', true);
+        [$items] = app(ArsipSources::class)->plan($this->scope + ['kategori' => 'supel']);
+        $this->assertCount(2, $items);
+        foreach ($items as $item) {
+            $this->assertSame('rekap', $item['meta']['jenis_dokumen']);
+            $this->assertSame('Dalam Proses 0/3', $item['data']['rows']->first()['cells'][5]);
+        }
+    }
+
     public function test_original_versions_survive_deletion(): void
     {
         $this->get(route('kepsek.arsip.index'))->assertOk()->assertSee('2026/2027')->assertSee('5 dokumen');

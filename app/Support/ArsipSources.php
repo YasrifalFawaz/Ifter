@@ -113,7 +113,7 @@ class ArsipSources
     private function detailsForRows(string $tab, iterable $rows, array $filters): void
     {
         foreach ($rows as $row) {
-            if (! empty($row['id']) && ($tab !== 'supel' || end($row['cells']) === 'Sudah Dinilai')) {
+            if (! empty($row['id']) && ($tab !== 'supel' || $row['status'] === 'Selesai')) {
                 $this->individual($tab, $row['id'], $filters);
             }
         }
@@ -136,7 +136,7 @@ class ArsipSources
                 $this->original($tab, $period, $person, $id, 'Bukti penugasan', $task->bukti_url);
             }
         } elseif ($tab === 'supel') {
-            $schedule = JadwalSupervisi::with('guru', 'penilaian')->findOrFail($id);
+            $schedule = JadwalSupervisi::with('guru', 'penilaian', 'tahapan')->findOrFail($id);
             $result = $schedule->penilaian;
             if (! $result) {
                 $this->warnings[] = 'Supervisi belum dinilai.';
@@ -145,7 +145,7 @@ class ArsipSources
             }
             $person = $schedule->guru;
             $period = $this->term($schedule->tahun_ajaran, $schedule->semester);
-            $data += ['title' => 'Hasil Supel Individual', 'period' => 'Semester '.$schedule->semester.' '.$schedule->tahun_ajaran, 'schedule' => $schedule, 'result' => $result, 'sections' => $this->supel->instruments($result)];
+            $data += ['title' => 'Hasil Supel Individual', 'period' => 'Semester '.$schedule->semester.' '.$schedule->tahun_ajaran, 'schedule' => $schedule, 'result' => $result, 'status' => $this->supel->progressLabel($schedule), 'sections' => $this->supel->instruments($schedule)];
         } else {
             $data += $this->journals->build($filters, $id);
             if ($data['entries']->isEmpty()) {
@@ -178,7 +178,7 @@ class ArsipSources
 
     private function schedule(array $filters): void
     {
-        $query = JadwalSupervisi::with('guru');
+        $query = JadwalSupervisi::with('guru', 'tahapan');
         foreach (['tahun_ajaran', 'semester', 'guru_id'] as $field) {
             if (! empty($filters[$field])) {
                 $query->where($field, $filters[$field]);
@@ -188,7 +188,7 @@ class ArsipSources
         foreach ($groups as $group) {
             $first = $group->first();
             $period = $this->term($first->tahun_ajaran, $first->semester);
-            $data = ['tab' => 'jadwal', 'title' => 'Jadwal Supervisi', 'period' => 'Semester '.$first->semester.' '.$first->tahun_ajaran, 'headers' => ['Tanggal', 'Jam', 'Nama guru', 'Kelas'], 'note' => 'Jadwal supervisi akademik', 'filters' => [], 'stats' => ['Jumlah jadwal' => $group->count()], 'rows' => $group->map(fn ($row) => ['cells' => [$row->tanggal_supervisi->format('d/m/Y'), $row->tanggal_supervisi->format('H:i'), $row->guru->name, $row->kelas]])];
+            $data = ['tab' => 'jadwal', 'title' => 'Jadwal Supervisi', 'period' => 'Semester '.$first->semester.' '.$first->tahun_ajaran, 'headers' => ['Nama guru', 'Kelas', 'Perencanaan', 'Proses', 'Penilaian'], 'note' => 'Jadwal supervisi akademik', 'filters' => [], 'stats' => ['Jumlah jadwal' => $group->count()], 'rows' => $group->map(fn ($row) => ['cells' => [$row->guru->name, $row->kelas, ...array_map(fn (string $key): string => $row->tanggalTahap($key)?->format('d/m/Y H:i') ?? '—', array_keys(SupelInstruments::COUNTS))]])];
             $this->generated('jadwal', $period, $data, array_filter(['guru_id' => $filters['guru_id'] ?? null]));
         }
     }
@@ -238,6 +238,9 @@ class ArsipSources
     {
         $individual = isset($data['individual']);
         $title = $data['title'].' · '.$data['period'];
+        if ($individual && $tab === 'supel') {
+            $title = 'Kelas '.$data['schedule']->kelas.' · '.$title;
+        }
         $payload = $individual ? view('kepsek.rekap.isi-detail', $data + ['printing' => true])->render() : [$data['headers'], $data['rows']->pluck('cells')->all(), $data['stats'], $data['progress'] ?? null];
         $hash = hash('sha256', serialize([$title, $payload]));
         foreach ($individual ? ['pdf'] : ['pdf', 'xlsx'] as $format) {

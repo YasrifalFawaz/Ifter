@@ -57,7 +57,7 @@
                         <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
                             <tr>
                                 <th class="px-4 py-3">Guru &amp; Kelas</th>
-                                <th class="px-4 py-3">Tanggal &amp; Semester</th>
+                                <th class="px-4 py-3">Semester / TA</th>
                                 <th class="px-4 py-3">Perencanaan</th>
                                 <th class="px-4 py-3">Proses</th>
                                 <th class="px-4 py-3">Penilaian</th>
@@ -66,49 +66,40 @@
                         </thead>
                         <tbody class="divide-y divide-slate-200 bg-white">
                             @foreach ($schedules as $schedule)
-                                @php($eval = $schedule->penilaian)
+                                @php
+                                    $eval = $schedule->penilaian;
+                                    $completed = $eval ? 3 : $schedule->tahapan->where('selesai', true)->count();
+                                    $started = $schedule->tahapan->isNotEmpty();
+                                @endphp
                                 <tr class="hover:bg-slate-50/75">
                                     <td class="px-4 py-3">
                                         <p class="font-semibold text-slate-900">{{ $schedule->guru->name }}</p>
                                         <p class="text-xs text-slate-500">Kelas {{ $schedule->kelas }} {{ $eval?->mapel ? '• '.$eval->mapel : '' }}</p>
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
-                                        <p>{{ $schedule->tanggal_supervisi->format('d/m/Y H:i') }}</p>
                                         <p>{{ $schedule->semester }} &mdash; {{ $schedule->tahun_ajaran }}</p>
                                     </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                        @if ($eval)
-                                            @php($pred = \App\Support\SupelInstruments::predicate((float) $eval->nilai_perencanaan))
-                                            <span class="font-semibold text-slate-900">{{ number_format((float) $eval->nilai_perencanaan, 2) }}</span>
-                                            <span class="ml-1 rounded-full bg-school-navy/10 px-2 py-0.5 text-[11px] font-semibold text-school-navy">{{ $pred['grade'] }}</span>
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                        @if ($eval)
-                                            @php($pred = \App\Support\SupelInstruments::predicate((float) $eval->nilai_proses))
-                                            <span class="font-semibold text-slate-900">{{ number_format((float) $eval->nilai_proses, 2) }}</span>
-                                            <span class="ml-1 rounded-full bg-school-navy/10 px-2 py-0.5 text-[11px] font-semibold text-school-navy">{{ $pred['grade'] }}</span>
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
-                                    </td>
-                                    <td class="whitespace-nowrap px-4 py-3 text-xs">
-                                        @if ($eval)
-                                            @php($pred = \App\Support\SupelInstruments::predicate((float) $eval->nilai_penilaian))
-                                            <span class="font-semibold text-slate-900">{{ number_format((float) $eval->nilai_penilaian, 2) }}</span>
-                                            <span class="ml-1 rounded-full bg-school-navy/10 px-2 py-0.5 text-[11px] font-semibold text-school-navy">{{ $pred['grade'] }}</span>
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
-                                    </td>
+                                    @foreach (\App\Support\SupelInstruments::COUNTS as $key => $count)
+                                        @php
+                                            $stage = $schedule->tahap($key);
+                                            $value = $eval?->{'nilai_'.$key} ?? $stage->result()['nilai'];
+                                        @endphp
+                                        <td class="whitespace-nowrap px-4 py-3 text-xs">
+                                            <a class="font-semibold text-school-navy hover:underline" href="{{ route('kepsek.pelaksanaan-supel.show', [$schedule, 'tahap' => $key]) }}">
+                                                {{ $stage->status() }}
+                                                @if ($stage->selesai)
+                                                    &middot; {{ number_format($value, 2) }} ({{ \App\Support\SupelInstruments::predicate((float) $value)['grade'] }})
+                                                @endif
+                                            </a>
+                                            <p class="mt-1 text-slate-500">{{ $schedule->tanggalTahap($key)?->format('d/m/Y H:i') ?? 'Belum dijadwalkan' }}</p>
+                                        </td>
+                                    @endforeach
                                     <td class="whitespace-nowrap px-4 py-3 text-right">
                                         <a
                                             href="{{ route('kepsek.pelaksanaan-supel.show', $schedule) }}"
                                             class="inline-flex items-center rounded-xl bg-school-navy px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-school-navy-light"
                                         >
-                                            {{ $eval ? 'Lihat / Edit Supel' : 'Isi Instrumen Supel' }}
+                                            {{ $eval ? 'Lihat / Edit Supel' : ($started ? 'Lanjutkan' : 'Mulai') }} ({{ $completed }}/3)
                                         </a>
                                     </td>
                                 </tr>

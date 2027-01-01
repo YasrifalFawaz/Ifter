@@ -25,9 +25,9 @@
                 <p class="mt-0.5 text-xs text-slate-500">Siklus 6 bulan sekali (per semester)</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
-                <p class="text-xs font-medium text-slate-500">Menunggu Pelaksanaan</p>
+                <p class="text-xs font-medium text-slate-500">Belum Selesai</p>
                 <p class="mt-1.5 text-2xl font-bold text-school-navy">{{ $stats['belum_dinilai'] }}</p>
-                <p class="mt-0.5 text-xs text-slate-500">Belum ada penilaian supervisi</p>
+                <p class="mt-0.5 text-xs text-slate-500">Termasuk supervisi dalam proses</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Sudah Dinilai</p>
@@ -42,7 +42,7 @@
                 <div>
                     <h2 class="text-base font-bold text-slate-900">Jadwal Supervisi Kelas</h2>
                     <p class="mt-0.5 text-sm text-slate-500">
-                        Input jadwal supervisi semesteran (tanggal, jam, kelas, dan guru) berdasarkan hasil rapat bersama dewan guru.
+                        Tentukan tanggal dan jam Perencanaan, Proses, dan Penilaian untuk setiap guru.
                     </p>
                 </div>
 
@@ -142,7 +142,9 @@
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-slate-700">{{ $item->kelas }}</td>
                                     <td class="whitespace-nowrap px-4 py-3 text-slate-700">
-                                        {{ $item->tanggal_supervisi->format('d/m/Y H:i') }}
+                                        @foreach (\App\Support\SupelInstruments::COUNTS as $key => $count)
+                                            <p class="text-xs leading-6"><span class="font-semibold">{{ ucfirst($key) }}</span> &middot; {{ $item->tanggalTahap($key)?->format('d/m/Y H:i') ?? 'Belum dijadwalkan' }}</p>
+                                        @endforeach
                                     </td>
                                     <td class="whitespace-nowrap px-4 py-3 text-slate-700">
                                         {{ $item->semester }} &mdash; {{ $item->tahun_ajaran }}
@@ -152,6 +154,8 @@
                                             <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                                                 Sudah Dinilai
                                             </span>
+                                        @elseif ($item->tahapan->isNotEmpty())
+                                            <span class="text-xs font-semibold text-amber-700">Dalam Proses</span>
                                         @else
                                             <span class="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700">
                                                 Terjadwal
@@ -165,7 +169,9 @@
                                                 data-open-edit-modal
                                                 data-guru-id="{{ $item->guru_id }}"
                                                 data-kelas="{{ $item->kelas }}"
-                                                data-tanggal="{{ $item->tanggal_supervisi->format('Y-m-d\TH:i') }}"
+                                                @foreach (\App\Support\SupelInstruments::COUNTS as $key => $count)
+                                                    data-{{ $key }}="{{ $item->tanggalTahap($key)?->format('Y-m-d\TH:i') }}"
+                                                @endforeach
                                                 data-semester="{{ $item->semester }}"
                                                 data-tahun-ajaran="{{ $item->tahun_ajaran }}"
                                                 data-action="{{ route('jadwal-supervisi.update', $item) }}"
@@ -174,7 +180,7 @@
                                                 Edit
                                             </button>
 
-                                            @if (! $item->penilaian)
+                                            @if (! $item->penilaian && $item->tahapan->isEmpty())
                                                 <form
                                                     method="POST"
                                                     action="{{ route('jadwal-supervisi.destroy', $item) }}"
@@ -215,7 +221,7 @@
         aria-modal="true"
         aria-labelledby="jadwal-modal-title"
     >
-        <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
+        <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-xl">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3.5">
                 <h3 id="jadwal-modal-title" class="text-base font-bold text-slate-900">
                     Tambah Jadwal Supervisi
@@ -301,17 +307,18 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="jadwal-tanggal" class="block text-xs font-semibold text-slate-700">Tanggal &amp; Jam Supervisi</label>
-                    <input
-                        id="jadwal-tanggal"
-                        type="datetime-local"
-                        name="tanggal_supervisi"
-                        value="{{ old('tanggal_supervisi') }}"
-                        required
-                        class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >
-                </div>
+                <fieldset class="space-y-2">
+                    <legend class="text-sm font-semibold text-school-navy">Tanggal dan jam setiap tahap</legend>
+                    <p class="text-xs text-slate-500">Pilih tiga tanggal yang berbeda.</p>
+                    @foreach (\App\Support\SupelInstruments::COUNTS as $key => $count)
+                        <label class="grid gap-1 text-xs font-semibold text-slate-700 sm:grid-cols-3 sm:items-center">
+                            {{ ucfirst($key) }}
+                            <input type="datetime-local" name="tanggal_{{ $key }}" data-stage="{{ $key }}"
+                                value="{{ old('tanggal_'.$key) }}" required
+                                class="min-w-0 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-normal text-slate-900 sm:col-span-2">
+                        </label>
+                    @endforeach
+                </fieldset>
 
                 <div>
                     <label for="jadwal-tahun" class="block text-xs font-semibold text-slate-700">Tahun Ajaran</label>
@@ -356,7 +363,7 @@
             const actionInput = document.getElementById('jadwal-form-action');
             const guruInput = document.getElementById('jadwal-guru');
             const kelasInput = document.getElementById('jadwal-kelas');
-            const tanggalInput = document.getElementById('jadwal-tanggal');
+            const dates = form.querySelectorAll('[data-stage]');
             const semesterInput = document.getElementById('jadwal-semester');
             const tahunInput = document.getElementById('jadwal-tahun');
             const submitBtn = document.getElementById('jadwal-submit-btn');
@@ -379,7 +386,7 @@
                 actionInput.value = form.action;
                 guruInput.value = '';
                 kelasInput.value = '';
-                tanggalInput.value = '';
+                dates.forEach(input => input.value = '');
                 semesterInput.value = 'Ganjil';
                 tahunInput.value = @json(now()->year . '/' . (now()->year + 1));
                 submitBtn.textContent = 'Simpan';
@@ -395,7 +402,7 @@
                     actionInput.value = btn.dataset.action;
                     guruInput.value = btn.dataset.guruId;
                     kelasInput.value = btn.dataset.kelas;
-                    tanggalInput.value = btn.dataset.tanggal;
+                    dates.forEach(input => input.value = btn.dataset[input.dataset.stage]);
                     semesterInput.value = btn.dataset.semester;
                     tahunInput.value = btn.dataset.tahunAjaran;
                     submitBtn.textContent = 'Perbarui';

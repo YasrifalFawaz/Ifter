@@ -5,6 +5,15 @@
     <h2 class="text-xl font-bold text-school-navy">{{ $final?'Revisi arsip V'.$final->versi:'Finalisasi semester' }}</h2>
     <p class="mt-1 text-sm text-slate-600">{{ $scope['tahun_ajaran'] }} · {{ $scope['semester'] }} · {{ $groups->sum() }} dokumen</p>
     @if($ongoing)<p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Semester masih berjalan. Data berikutnya hanya masuk ke arsip melalui revisi.</p>@endif
+    @if(!$supelStats)
+        <p class="mt-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">Belum ada jadwal supervisi untuk semester ini. Finalisasi dapat dilanjutkan tanpa dokumen Hasil Supel.</p>
+    @elseif($supelStats['Selesai'] < $supelStats['Total guru'])
+        <div role="status" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <h3 class="font-semibold">Supervisi belum lengkap</h3>
+            <p class="mt-1">Dari {{ $supelStats['Total guru'] }} guru, {{ $supelStats['Selesai'] }} selesai, {{ $supelStats['Dalam Proses'] }} dalam proses, dan {{ $supelStats['Belum Dimulai'] }} belum memulai supervisi.</p>
+            <p class="mt-1">Finalisasi tetap dapat dilanjutkan. Rekap mencakup semua status. Hanya jadwal yang selesai 3/3 yang memiliki PDF individual.</p>
+        </div>
+    @endif
     <dl class="my-4 divide-y divide-slate-100 text-sm">
         @foreach(\App\Models\Arsip::CATEGORIES as $key=>$label)
             <div class="flex justify-between py-2"><dt>{{ $label }}</dt><dd>{{ $groups->get($key,0) }} dokumen</dd></div>

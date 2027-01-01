@@ -8,7 +8,7 @@
 ])
 
 @php
-    $selectedLabel = $options[$selectedScore] ?? null;
+    $selectedLabel = $selectedScore === null ? null : ($options[$selectedScore] ?? null);
 @endphp
 
 <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs space-y-3.5">
@@ -38,7 +38,7 @@
                     @checked($selectedScore === $score)
                     class="peer sr-only"
                 >
-                <span class="flex h-full flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 py-3 text-center transition hover:border-school-navy/40 hover:bg-slate-50 peer-checked:border-school-navy peer-checked:bg-school-navy/5 peer-checked:ring-2 peer-checked:ring-school-navy/20">
+                <span class="flex h-full flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-2.5 py-3 text-center transition hover:border-school-navy/40 hover:bg-slate-50 peer-focus-visible:ring-2 peer-checked:border-school-navy peer-checked:bg-school-navy/5 peer-checked:ring-2 peer-checked:ring-school-navy/20">
                     <span class="text-lg font-bold leading-none text-slate-900">{{ $score }}</span>
                     <span class="mt-1.5 text-[11px] leading-tight text-slate-500">{{ $optLabel }}</span>
                 </span>

@@ -4,11 +4,15 @@
 
 @section('content')
     @php
-        $detailPerencanaan = $penilaian?->detail_perencanaan ?? [];
-        $detailProses = $penilaian?->detail_proses ?? [];
-        $detailPenilaian = $penilaian?->detail_penilaian ?? [];
-        $dokumenOptionsAsc = collect($kondisiDokumenOptions)->sortKeys()->all();
-        $prosesOptionsAsc = collect($kondisiProsesOptions)->sortKeys()->all();
+        $stage = $stages[$active];
+        $detail = $stage->detail;
+        $completed = $stages->where('selesai', true)->count();
+        $titles = [
+            'perencanaan' => 'Instrumen Supervisi Perencanaan Pembelajaran',
+            'proses' => 'Instrumen Supervisi Observasi Proses Pembelajaran',
+            'penilaian' => 'Instrumen Supervisi Penilaian Hasil Belajar Peserta Didik',
+        ];
+        $count = \App\Support\SupelInstruments::COUNTS[$active];
     @endphp
 
     <div class="space-y-6">
@@ -21,7 +25,7 @@
                     Supervisi: {{ $jadwal->guru->name }}
                 </h2>
                 <p class="text-xs text-slate-500">
-                    Kelas {{ $jadwal->kelas }} &bull; {{ $jadwal->tanggal_supervisi->format('d/m/Y H:i') }} &bull; Semester {{ $jadwal->semester }} ({{ $jadwal->tahun_ajaran }})
+                    Kelas {{ $jadwal->kelas }} &bull; Semester {{ $jadwal->semester }} ({{ $jadwal->tahun_ajaran }})
                 </p>
             </div>
         </div>
@@ -38,293 +42,117 @@
             </div>
         @endif
 
-        {{-- Live Score Summary --}}
-        <div class="grid gap-4 sm:grid-cols-3">
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-                <p class="text-xs font-semibold text-slate-500">1. Perencanaan Pembelajaran (SM = 64)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-school-navy" data-score-display="perencanaan">
-                        {{ number_format((float) ($penilaian?->nilai_perencanaan ?? 0), 2) }}
-                    </span>
-                    <span class="rounded-full bg-school-navy/10 px-2.5 py-0.5 text-xs font-semibold text-school-navy" data-grade-display="perencanaan">
-                        {{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_perencanaan ?? 0))['grade'] }}
-                        ({{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_perencanaan ?? 0))['label'] }})
-                    </span>
-                </div>
-                <p class="mt-1 text-xs text-slate-500">Skor Perolehan (SP): <span data-sp-display="perencanaan">{{ $penilaian?->skor_perencanaan ?? 0 }}</span> / 64</p>
+        <div>
+            <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+                <h2 class="font-bold text-school-navy">{{ $penilaian ? 'Selesai' : ($jadwal->tahapan->isEmpty() ? 'Belum dimulai' : 'Dalam proses') }}</h2>
+                <span class="text-slate-600">{{ $completed }}/3 tahap selesai</span>
             </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-                <p class="text-xs font-semibold text-slate-500">2. Proses Pembelajaran (SM = 192)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-school-navy" data-score-display="proses">
-                        {{ number_format((float) ($penilaian?->nilai_proses ?? 0), 2) }}
-                    </span>
-                    <span class="rounded-full bg-school-navy/10 px-2.5 py-0.5 text-xs font-semibold text-school-navy" data-grade-display="proses">
-                        {{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_proses ?? 0))['grade'] }}
-                        ({{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_proses ?? 0))['label'] }})
-                    </span>
-                </div>
-                <p class="mt-1 text-xs text-slate-500">Skor Perolehan (SP): <span data-sp-display="proses">{{ $penilaian?->skor_proses ?? 0 }}</span> / 192</p>
-            </div>
-
-            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-                <p class="text-xs font-semibold text-slate-500">3. Penilaian Hasil Belajar (SM = 40)</p>
-                <div class="mt-2 flex items-baseline justify-between">
-                    <span class="text-2xl font-bold text-school-navy" data-score-display="penilaian">
-                        {{ number_format((float) ($penilaian?->nilai_penilaian ?? 0), 2) }}
-                    </span>
-                    <span class="rounded-full bg-school-navy/10 px-2.5 py-0.5 text-xs font-semibold text-school-navy" data-grade-display="penilaian">
-                        {{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_penilaian ?? 0))['grade'] }}
-                        ({{ \App\Support\SupelInstruments::predicate((float) ($penilaian?->nilai_penilaian ?? 0))['label'] }})
-                    </span>
-                </div>
-                <p class="mt-1 text-xs text-slate-500">Skor Perolehan (SP): <span data-sp-display="penilaian">{{ $penilaian?->skor_penilaian ?? 0 }}</span> / 40</p>
-            </div>
+            <nav aria-label="Tahapan supervisi" class="grid gap-3 md:grid-cols-3">
+                @foreach ($stages as $key => $item)
+                    <a href="{{ route('kepsek.pelaksanaan-supel.show', [$jadwal, 'tahap' => $key]) }}"
+                        @if ($active === $key) aria-current="page" @endif
+                        class="rounded-2xl border p-4 {{ $active === $key ? 'border-school-navy bg-school-navy text-white' : 'border-slate-200 bg-white text-school-navy hover:border-school-navy' }}">
+                        <div class="flex flex-wrap items-center justify-between gap-1">
+                            <strong>{{ $loop->iteration }}. {{ ucfirst($key) }}</strong>
+                            <span class="text-xs">{{ $item->status() }}</span>
+                        </div>
+                        <p class="mt-2 text-xs">{{ $jadwal->tanggalTahap($key)?->format('d/m/Y H:i') ?? 'Belum dijadwalkan' }}</p>
+                        @if ($item->selesai)
+                            @php($value = $penilaian?->{'nilai_'.$key} ?? $item->result()['nilai'])
+                            <p class="mt-2 font-semibold">Nilai {{ number_format($value, 2) }} &middot; {{ \App\Support\SupelInstruments::predicate((float) $value)['label'] }}</p>
+                        @endif
+                    </a>
+                @endforeach
+            </nav>
         </div>
 
-        <form method="POST" action="{{ route('kepsek.pelaksanaan-supel.save', $jadwal) }}" class="space-y-6">
+        <form id="supel" method="POST" action="{{ route('kepsek.pelaksanaan-supel.save', $jadwal) }}" class="space-y-5">
             @csrf
             @method('PUT')
-
-            {{-- Metadata Tambahan --}}
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                <div class="grid gap-4 sm:grid-cols-3">
-                    <div>
-                        <label for="mapel" class="block text-xs font-semibold text-slate-700">Mata Pelajaran</label>
-                        <input
-                            id="mapel"
-                            name="mapel"
-                            type="text"
-                            value="{{ old('mapel', $penilaian?->mapel) }}"
-                            placeholder="Misal: Matematika"
-                            class="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                        >
+            <input type="hidden" name="tahap" value="{{ $active }}">
+            <section class="rounded-2xl border border-slate-200 bg-white p-5">
+                <h2 class="font-bold text-school-navy">{{ $titles[$active] }}</h2>
+                <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="text-sm font-medium">
+                        Jadwal {{ ucfirst($active) }}
+                        <p class="mt-1 font-semibold text-school-navy">{{ $jadwal->tanggalTahap($active)?->format('d/m/Y H:i') ?? 'Belum dijadwalkan' }}</p>
+                        <a href="{{ route('jadwal-supervisi.index', ['guru_id' => $jadwal->guru_id]) }}" class="text-xs text-school-navy underline">Kelola di Jadwal Supervisi</a>
                     </div>
-                    <div>
-                        <label for="nilai_kehadiran" class="block text-xs font-semibold text-slate-700">Nilai Kehadiran (0-100)</label>
-                        <input
-                            id="nilai_kehadiran"
-                            name="nilai_kehadiran"
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value="{{ old('nilai_kehadiran', $penilaian?->nilai_kehadiran ?? 0) }}"
-                            class="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                        >
-                    </div>
-                    <div>
-                        <label for="nilai_tambahan" class="block text-xs font-semibold text-slate-700">Nilai Penugasan Tambahan (0-100)</label>
-                        <input
-                            id="nilai_tambahan"
-                            name="nilai_tambahan"
-                            type="number"
-                            step="0.01"
-                            min="0"
-                            max="100"
-                            value="{{ old('nilai_tambahan', $penilaian?->nilai_tambahan ?? 0) }}"
-                            class="mt-1 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                        >
-                    </div>
+                    @if ($active !== 'perencanaan' && ($stages['perencanaan']->detail['mapel'] ?? $penilaian?->mapel))
+                        <p class="text-sm">Mata Pelajaran: {{ $stages['perencanaan']->detail['mapel'] ?? $penilaian?->mapel }}</p>
+                    @endif
                 </div>
-            </div>
-
-            {{-- Tab Selector --}}
-            <div class="flex flex-wrap gap-2">
-                <button type="button" data-supel-tab="perencanaan" class="rounded-xl bg-school-navy px-4 py-2 text-sm font-semibold text-white cursor-pointer">
-                    1. Perencanaan Pembelajaran (16)
-                </button>
-                <button type="button" data-supel-tab="proses" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                    2. Proses Pembelajaran (48)
-                </button>
-                <button type="button" data-supel-tab="penilaian" class="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-                    3. Penilaian Hasil Belajar (10)
-                </button>
-            </div>
-
-            {{-- Panel 1: Perencanaan Pembelajaran --}}
-            <section data-supel-panel="perencanaan" class="space-y-4">
-                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
-                    Instrumen Supervisi Perencanaan Pembelajaran
-                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 64) &times; 100 &bull; A (86–100), B (70–85), C (55–69), D (&lt; 55)</span>
-                </div>
-
-                @foreach ($perencanaanItems as $no => $label)
-                    @include('kepsek.pelaksanaan-supel._question-card', [
-                        'group' => 'perencanaan',
-                        'no' => $no,
-                        'label' => $label,
-                        'options' => $dokumenOptionsAsc,
-                        'selectedScore' => (int) old("perencanaan_scores.{$no}", $detailPerencanaan['scores'][$no] ?? 0),
-                        'deskripsiValue' => (string) old("perencanaan_deskripsi.{$no}", $detailPerencanaan['deskripsi'][$no] ?? ''),
-                    ])
-                @endforeach
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="perencanaan_catatan" class="block text-xs font-semibold text-slate-700">Catatan Perencanaan</label>
-                        <textarea id="perencanaan_catatan" name="perencanaan_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('perencanaan_catatan', $detailPerencanaan['catatan'] ?? '') }}</textarea>
-                    </div>
-                    <div>
-                        <label for="perencanaan_tindak_lanjut" class="block text-xs font-semibold text-slate-700">Tindak Lanjut Perencanaan</label>
-                        <textarea id="perencanaan_tindak_lanjut" name="perencanaan_tindak_lanjut" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('perencanaan_tindak_lanjut', $detailPerencanaan['tindak_lanjut'] ?? '') }}</textarea>
-                    </div>
-                </div>
+                <p class="mt-3 text-xs text-slate-500">Simpan perubahan sebelum berpindah tahap.</p>
             </section>
 
-            {{-- Panel 2: Proses Pembelajaran --}}
-            <section data-supel-panel="proses" class="hidden space-y-4">
-                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
-                    Instrumen Supervisi Observasi Proses Pembelajaran
-                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 192) &times; 100 &bull; Pendahuluan (1–8), Inti (9–42), Penutup (43–48)</span>
-                </div>
+            @foreach ($groups as $section)
+                @if (isset($section['section']))
+                    <h3 class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
+                        {{ $section['section'] }} @if ($section['subsection']) &mdash; {{ $section['subsection'] }} @endif
+                    </h3>
+                @endif
+                @foreach ($section['items'] as $no => $label)
+                    @php($selected = old($active.'_scores.'.$no, $detail['scores'][$no] ?? null))
+                    @include('kepsek.pelaksanaan-supel._question-card', [
+                        'group' => $active,
+                        'selectedScore' => $selected === null ? null : (int) $selected,
+                        'deskripsiValue' => old($active.'_deskripsi.'.$no, $detail['deskripsi'][$no] ?? ''),
+                    ])
+                @endforeach
+            @endforeach
 
-                @foreach ($prosesGroups as $group)
-                    <div class="rounded-xl bg-slate-100 px-4 py-2.5 text-xs font-bold text-school-navy">
-                        {{ $group['section'] }}@if ($group['subsection']) &mdash; {{ $group['subsection'] }} @endif
-                    </div>
-
-                    @foreach ($group['items'] as $no => $label)
-                        @include('kepsek.pelaksanaan-supel._question-card', [
-                            'group' => 'proses',
-                            'no' => $no,
-                            'label' => $label,
-                            'options' => $prosesOptionsAsc,
-                            'selectedScore' => (int) old("proses_scores.{$no}", $detailProses['scores'][$no] ?? 0),
-                            'deskripsiValue' => (string) old("proses_deskripsi.{$no}", $detailProses['deskripsi'][$no] ?? ''),
-                        ])
+            <div class="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 sm:grid-cols-2">
+                @foreach (['catatan' => 'Catatan', 'tindak_lanjut' => 'Tindak Lanjut'] as $field => $title)
+                    <label class="text-sm font-semibold">{{ $title }} {{ ucfirst($active) }}
+                        <textarea name="{{ $active }}_{{ $field }}" rows="3" class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal">{{ old($active.'_'.$field, $detail[$field] ?? '') }}</textarea>
+                    </label>
+                @endforeach
+                @if ($active === 'penilaian')
+                    @foreach (['nilai_kehadiran' => 'Nilai Kehadiran', 'nilai_tambahan' => 'Nilai Penugasan Tambahan'] as $field => $title)
+                        <label class="text-sm font-semibold">{{ $title }} (0?100)
+                            <input type="number" min="0" max="100" step="0.01" name="{{ $field }}" value="{{ old($field, $detail[$field] ?? $penilaian?->{$field} ?? 0) }}" class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal">
+                        </label>
                     @endforeach
-                @endforeach
+                    <label class="text-sm font-semibold sm:col-span-2">Catatan Umum Kepala Sekolah
+                        <textarea name="catatan_kepsek" rows="3" class="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 font-normal">{{ old('catatan_kepsek', $detail['catatan_kepsek'] ?? $penilaian?->catatan_kepsek) }}</textarea>
+                    </label>
+                @endif
+            </div>
 
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="proses_catatan" class="block text-xs font-semibold text-slate-700">Masukkan Pelaksanaan Proses Pembelajaran</label>
-                        <textarea id="proses_catatan" name="proses_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('proses_catatan', $detailProses['catatan'] ?? '') }}</textarea>
-                    </div>
-                    <div>
-                        <label for="proses_tindak_lanjut" class="block text-xs font-semibold text-slate-700">Tindak Lanjut Proses Pembelajaran</label>
-                        <textarea id="proses_tindak_lanjut" name="proses_tindak_lanjut" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('proses_tindak_lanjut', $detailProses['tindak_lanjut'] ?? '') }}</textarea>
-                    </div>
-                </div>
-            </section>
-
-            {{-- Panel 3: Penilaian Hasil Belajar Peserta Didik --}}
-            <section data-supel-panel="penilaian" class="hidden space-y-4">
-                <div class="rounded-xl bg-sky-50 px-4 py-3 text-sm font-bold text-school-navy">
-                    Instrumen Supervisi Penilaian Hasil Belajar Peserta Didik
-                    <span class="block text-xs font-normal text-slate-600 mt-0.5">Nilai Akhir = (SP / 40) &times; 100 &bull; A (86–100), B (70–85), C (55–69), D (&lt; 55)</span>
-                </div>
-
-                @foreach ($penilaianItems as $no => $label)
-                    @include('kepsek.pelaksanaan-supel._question-card', [
-                        'group' => 'penilaian',
-                        'no' => $no,
-                        'label' => $label,
-                        'options' => $dokumenOptionsAsc,
-                        'selectedScore' => (int) old("penilaian_scores.{$no}", $detailPenilaian['scores'][$no] ?? 0),
-                        'deskripsiValue' => (string) old("penilaian_deskripsi.{$no}", $detailPenilaian['deskripsi'][$no] ?? ''),
-                    ])
-                @endforeach
-
-                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label for="penilaian_catatan" class="block text-xs font-semibold text-slate-700">Catatan Penilaian</label>
-                        <textarea id="penilaian_catatan" name="penilaian_catatan" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('penilaian_catatan', $detailPenilaian['catatan'] ?? '') }}</textarea>
-                    </div>
-                    <div>
-                        <label for="penilaian_tindak_lanjut" class="block text-xs font-semibold text-slate-700">Tindak Lanjut Penilaian</label>
-                        <textarea id="penilaian_tindak_lanjut" name="penilaian_tindak_lanjut" rows="2" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm">{{ old('penilaian_tindak_lanjut', $detailPenilaian['tindak_lanjut'] ?? '') }}</textarea>
-                    </div>
-                </div>
-            </section>
-
-            {{-- Catatan Umum Kepsek & Simpan --}}
-            <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-4">
-                <div>
-                    <label for="catatan_kepsek" class="block text-xs font-semibold text-slate-700">Catatan Umum Kepala Sekolah (Terenkripsi)</label>
-                    <textarea
-                        id="catatan_kepsek"
-                        name="catatan_kepsek"
-                        rows="2"
-                        placeholder="Ringkasan evaluasi keseluruhan supervisi guru..."
-                        class="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                    >{{ old('catatan_kepsek', $penilaian?->catatan_kepsek) }}</textarea>
-                </div>
-
-                <div class="flex justify-end">
-                    <button
-                        type="submit"
-                        class="inline-flex items-center justify-center rounded-xl bg-school-navy px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-school-navy-light cursor-pointer"
-                    >
-                        Simpan Hasil Pelaksanaan Supel
-                    </button>
+            <div class="sticky bottom-0 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-lg">
+                <output id="summary" class="text-sm font-semibold text-school-navy"></output>
+                <div class="flex flex-wrap gap-2">
+                    @if (! $stage->selesai)
+                        <button type="submit" name="aksi" value="draf" formnovalidate class="cursor-pointer rounded-xl border border-school-navy px-4 py-2 text-sm font-semibold text-school-navy">Simpan Draf</button>
+                    @endif
+                    <button type="submit" name="aksi" value="selesai" class="cursor-pointer rounded-xl bg-school-navy px-4 py-2 text-sm font-semibold text-white">{{ $stage->selesai ? 'Simpan Perubahan' : 'Selesaikan Tahap' }}</button>
                 </div>
             </div>
         </form>
     </div>
-
     <script>
         (() => {
-            const tabs = document.querySelectorAll('[data-supel-tab]');
-            const panels = document.querySelectorAll('[data-supel-panel]');
-            const maxScores = { perencanaan: 64, proses: 192, penilaian: 40 };
-
-            tabs.forEach((tab) => {
-                tab.addEventListener('click', () => {
-                    const target = tab.dataset.supelTab;
-
-                    tabs.forEach((btn) => {
-                        const active = btn.dataset.supelTab === target;
-                        btn.classList.toggle('bg-school-navy', active);
-                        btn.classList.toggle('text-white', active);
-                        btn.classList.toggle('border', !active);
-                        btn.classList.toggle('border-slate-300', !active);
-                        btn.classList.toggle('bg-white', !active);
-                        btn.classList.toggle('text-slate-700', !active);
-                    });
-
-                    panels.forEach((panel) => {
-                        panel.classList.toggle('hidden', panel.dataset.supelPanel !== target);
-                    });
-                });
-            });
-
-            const getPredicate = (nilai) => {
-                if (nilai >= 86) return 'A (Sangat Baik)';
-                if (nilai >= 70) return 'B (Baik)';
-                if (nilai >= 55) return 'C (Cukup)';
-                return 'D (Kurang)';
+            const form = document.getElementById('supel');
+            const count = {{ $count }};
+            const update = () => {
+                const answers = [...form.querySelectorAll('input[type=radio]:checked')];
+                const score = answers.reduce((sum, input) => sum + Number(input.value), 0);
+                const value = answers.length === count ? ' ? Nilai ' + (score * 100 / (4 * count)).toFixed(2) : '';
+                document.getElementById('summary').textContent = answers.length + '/' + count + ' terisi ? Skor ' + score + '/' + (4 * count) + value;
             };
-
-            const recalcGroup = (group) => {
-                const checkedInputs = document.querySelectorAll(`input[data-score-group="${group}"]:checked`);
-                let sp = 0;
-                checkedInputs.forEach((input) => {
-                    sp += parseInt(input.value || '0', 10);
-                });
-                const sm = maxScores[group];
-                const nilai = sm > 0 ? (sp / sm) * 100 : 0;
-
-                const spEl = document.querySelector(`[data-sp-display="${group}"]`);
-                const scoreEl = document.querySelector(`[data-score-display="${group}"]`);
-                const gradeEl = document.querySelector(`[data-grade-display="${group}"]`);
-
-                if (spEl) spEl.textContent = String(sp);
-                if (scoreEl) scoreEl.textContent = nilai.toFixed(2);
-                if (gradeEl) gradeEl.textContent = getPredicate(nilai);
-            };
-
-            document.querySelectorAll('input[data-score-group]').forEach((radio) => {
-                radio.addEventListener('change', () => {
-                    recalcGroup(radio.dataset.scoreGroup);
-
-                    const noteEl = document.querySelector(`[data-auto-note="${radio.dataset.scoreTarget}"] [data-auto-note-text]`);
-                    if (noteEl) {
-                        noteEl.textContent = `Skor ${radio.value}: ${radio.dataset.scoreLabel}`;
-                    }
-                });
+            form.addEventListener('change', ({target}) => {
+                if (target.type !== 'radio') return;
+                target.closest('.grid').nextElementSibling.querySelector('[data-auto-note-text]').textContent =
+                    'Skor ' + target.value + ': ' + target.dataset.scoreLabel;
+                update();
             });
+            const warn = event => {
+                event.preventDefault();
+                event.returnValue = true;
+            };
+            form.addEventListener('input', () => window.addEventListener('beforeunload', warn));
+            form.addEventListener('submit', () => window.removeEventListener('beforeunload', warn));
+            update();
         })();
     </script>
 @endsection

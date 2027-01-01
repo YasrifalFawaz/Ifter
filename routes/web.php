@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\BahanAjarDownloadController;
 use App\Http\Controllers\Guru\BahanAjarController;
 use App\Http\Controllers\Guru\CatatanAnekdotController;
@@ -27,6 +28,8 @@ Route::post('/logout', [LoginController::class, 'destroy'])->middleware('auth')-
 Route::middleware('guest')->group(function (): void {
     Route::get('/lupa-password', [ForgotPasswordController::class, 'create'])->name('password.request');
     Route::post('/lupa-password', [ForgotPasswordController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [ResetPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [ResetPasswordController::class, 'store'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function (): void {

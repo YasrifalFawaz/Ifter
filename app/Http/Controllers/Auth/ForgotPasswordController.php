@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ class ForgotPasswordController extends Controller
     }
 
     /**
-     * Handle a password reset request by email with rate limiting.
+     * Handle a password reset request by sending a reset link via email.
      *
      * @throws ValidationException
      */
@@ -50,10 +51,12 @@ class ForgotPasswordController extends Controller
         }
 
         RateLimiter::hit($throttleKey, 60);
+
+        Password::sendResetLink(['email' => $email]);
         AuditLog::record('auth.password_reset_requested', actorEmail: $email);
 
         return redirect()
             ->route('password.request')
-            ->with('status', "Permintaan reset kata sandi untuk {$email} telah dicatat. Silakan hubungi Kepala Sekolah atau Operator SDN 115 Turangga untuk pemulihan akses.");
+            ->with('status', "Jika email {$email} terdaftar, tautan reset kata sandi telah dikirim. Silakan periksa kotak masuk atau folder spam Anda.");
     }
 }

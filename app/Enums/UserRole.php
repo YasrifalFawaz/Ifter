@@ -58,7 +58,6 @@ enum UserRole: string
             ],
             self::Staff => [
                 Permission::SubmitPenugasanBukti,
-                Permission::SubmitRekapKehadiran,
             ],
         };
     }

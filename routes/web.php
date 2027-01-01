@@ -18,6 +18,7 @@ use App\Http\Controllers\PegawaiController;
 use App\Http\Controllers\PenugasanController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\Staff\DashboardController as StaffDashboardController;
+use App\Http\Controllers\Staff\PenugasanController as StaffPenugasanController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LoginController::class, 'create'])->name('home');
@@ -128,6 +129,11 @@ Route::middleware('auth')->group(function (): void {
         ->middleware('role:staff')
         ->group(function (): void {
             Route::get('/dashboard', [StaffDashboardController::class, 'index'])->name('dashboard');
-            Route::get('/{module}', [StaffDashboardController::class, 'module'])->name('module');
+            Route::get('/penugasan', [StaffPenugasanController::class, 'index'])->name('penugasan.index');
+            Route::post('/penugasan/{penugasan}/bukti', [StaffPenugasanController::class, 'submitBukti'])
+                ->middleware('permission:penugasan.submit_bukti')
+                ->name('penugasan.submit-bukti');
+            Route::get('/penugasan/{penugasan}/bukti', [StaffPenugasanController::class, 'downloadBukti'])
+                ->name('penugasan.download-bukti');
         });
 });

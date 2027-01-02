@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title') — SDN 115 Turangga</title>
+    <title>@yield('title') — {{ config('app.name') }} SDN 115 Turangga</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="if-app">
@@ -12,7 +12,7 @@
     <aside id="navigation" class="if-side" data-sidebar aria-label="Menu utama">
         <div class="if-row">
             <a class="if-brand" href="{{ route(auth()->user()->role->dashboardRoute()) }}">
-                @include('layouts.icon', ['icon' => 'book']) IFTER
+                @include('layouts.icon', ['icon' => 'book']) {{ config('app.name') }}
             </a>
             <button type="button" class="if-menu" data-sidebar-close aria-label="Tutup menu">
                 @include('layouts.icon', ['icon' => 'close'])

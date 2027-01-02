@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\UserRole;
 use App\Models\User;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -11,6 +12,17 @@ use Illuminate\Validation\Validator;
 
 class UpdatePegawaiRequest extends FormRequest
 {
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return [
+            'required' => 'Kolom :attribute wajib diisi.',
+            'email.email' => 'Masukkan alamat email yang valid.',
+            'email.unique' => 'Alamat email ini sudah digunakan. Gunakan email lain.',
+            'password.min' => 'Kata sandi minimal :min karakter.',
+        ];
+    }
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -22,7 +34,7 @@ class UpdatePegawaiRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Guru;
 
 use App\Http\Controllers\Controller;
+use App\Support\AgendaSupervisi;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -10,11 +12,18 @@ class DashboardController extends Controller
     /**
      * Display the Guru dashboard.
      */
-    public function index(): View
+    public function index(Request $request, AgendaSupervisi $agenda): View
     {
+        $teacher = $request->user();
+
         return view('guru.dashboard', [
-            'modules' => $this->modules(),
-            'currentAttendance' => request()->user()->rekapKehadiran()->where('tahun', now()->year)->where('periode_bulan', now()->month)->first(),
+            'currentAttendance' => $teacher->rekapKehadiran()->where('tahun', now()->year)->where('periode_bulan', now()->month)->first(),
+            'materials' => $teacher->bahanAjar()->count(),
+            'pending' => $teacher->penugasanDiterima()->where('jenis', 'Penugasan Tambahan')
+                ->whereNull('feedback_kepsek')->whereNull('bukti_url')->count(),
+            'entries' => $teacher->jurnalHarian()->latest('tanggal')->latest('id')->limit(4)->get(),
+            'period' => $agenda->period(),
+            'events' => $agenda->upcoming($teacher->id),
         ]);
     }
 

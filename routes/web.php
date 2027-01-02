@@ -41,6 +41,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/pengaturan', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/pengaturan/password', [SettingsController::class, 'updatePassword'])->name('settings.password');
     Route::get('/bahan-ajar/{bahanAjar}/download', BahanAjarDownloadController::class)->name('bahan-ajar.download');
+    Route::get('/bahan-ajar/{bahanAjar}/lihat', [BahanAjarDownloadController::class, 'preview'])->name('bahan-ajar.preview');
 
     Route::prefix('pegawai')
         ->name('pegawai.')

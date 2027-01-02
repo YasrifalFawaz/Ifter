@@ -3,8 +3,12 @@
 namespace App\Http\Controllers\Kepsek;
 
 use App\Http\Controllers\Controller;
+use App\Models\JurnalHarianGuru;
+use App\Support\AgendaSupervisi;
 use App\Support\RekapGuru;
 use App\Support\RekapJurnal;
+use App\Support\RekapSupel;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -12,12 +16,22 @@ class DashboardController extends Controller
     /**
      * Display the Kepala Sekolah dashboard.
      */
-    public function index(RekapGuru $report, RekapJurnal $journals): View
+    public function index(Request $request, RekapGuru $report, RekapJurnal $journals, RekapSupel $supervision, AgendaSupervisi $agenda): View
     {
+        $filters = $request->validate(['tanggal' => ['nullable', 'date_format:Y-m-d']]);
+        $journal = $journals->build($filters);
+        $period = $agenda->period();
+
         return view('kepsek.dashboard', [
-            'modules' => $this->modules(),
             'attendance' => $report->build(),
-            'journalStats' => $journals->build()['stats'],
+            'journalStats' => $journal['stats'],
+            'date' => $journal['date'],
+            'entries' => JurnalHarianGuru::query()->with('guru:id,name')
+                ->whereIn('guru_id', $journal['rows']->pluck('id')->filter())
+                ->whereDate('tanggal', $journal['date'])->latest('id')->limit(4)->get(),
+            'period' => $period,
+            'supervision' => $supervision->build($period)['stats'],
+            'events' => $agenda->upcoming(),
         ]);
     }
 

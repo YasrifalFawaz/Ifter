@@ -124,7 +124,14 @@ class ArsipTest extends TestCase
         $schedule = $this->guru->jadwalSupervisi()->create($this->scope + ['kelas' => 'III', 'tanggal_supervisi' => '2026-11-10']);
         $schedule->penilaian()->create(['guru_id' => $this->guru->id, 'mapel' => 'IPA', 'nilai_perencanaan' => 89]);
         $this->get(route('kepsek.arsip.index'))->assertOk()->assertSee('20 dokumen');
+        $images = route('kepsek.arsip.semester', ['format' => 'jpg'] + $this->scope);
+        $active = $this->get($images)->assertOk()->assertSee('Lihat bukti')->viewData('rows')->first();
+        $this->get(route('kepsek.arsip.active-file', ['key' => $active->arsip_id, 'kategori' => 'penugasan', 'action' => 'lihat'] + $this->scope))
+            ->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->finalizeSemester();
+        $final = $this->get($images)->assertOk()->assertSee('Lihat bukti')->viewData('rows')->first();
+        $this->get(route('kepsek.arsip.file', [$final, 'lihat']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('kepsek.arsip.file', [$final, 'unduh']))->assertDownload();
         $this->assertEqualsCanonicalizing(array_keys(Arsip::CATEGORIES), Arsip::distinct()->pluck('kategori')->all());
         $this->assertDatabaseCount('arsip', 20);
         $this->travel(1)->day();

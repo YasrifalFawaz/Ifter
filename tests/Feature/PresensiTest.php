@@ -46,7 +46,9 @@ class PresensiTest extends TestCase
         $token = $this->preview();
         $this->post(route('kepsek.presensi.store'), ['token' => $token, 'user_id' => $guru->id])->assertSessionHasNoErrors();
         $own = $kepsek->rekapKehadiran()->sole();
-        $this->get(route('kepsek.presensi.show', $own))->assertOk()->assertSee(route('kepsek.presensi.pdf', $own));
+        $this->get(route('kepsek.presensi.show', $own))->assertOk()
+            ->assertSee(route('kepsek.presensi.pdf', $own))
+            ->assertSeeInOrder(['Riwayat presensi', route('kepsek.presensi.index').'#unggah', 'Unggah ulang', 'Rincian harian']);
         $this->get(route('kepsek.presensi.pdf', $own))->assertOk();
         $token = $this->preview();
         $this->post(route('kepsek.presensi.store'), ['token' => $token, 'replace' => 1])->assertRedirect(route('kepsek.presensi.show', $own));
@@ -74,7 +76,8 @@ class PresensiTest extends TestCase
         $this->assertDatabaseHas('detail_kehadiran', ['tanggal' => '2025-11-04', 'status' => 'Dinas luar']);
         $this->assertDatabaseHas('detail_kehadiran', ['tanggal' => '2025-11-25', 'status' => 'Sakit']);
         $this->assertDatabaseHas('detail_kehadiran', ['tanggal' => '2025-11-28', 'jam_pulang' => '15:25:09']);
-        $this->get(route('guru.presensi.show', $record))->assertOk();
+        $this->get(route('guru.presensi.show', $record))->assertOk()
+            ->assertSeeInOrder(['Riwayat presensi', route('guru.presensi.index').'#unggah', 'Unggah ulang', 'Rincian harian']);
         $this->get(route('guru.presensi.pdf', $record))->assertOk();
         $token = $this->preview();
         $this->post(route('guru.presensi.store'), compact('token'))->assertSessionHasErrors('replace');

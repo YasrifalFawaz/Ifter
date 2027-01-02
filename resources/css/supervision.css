@@ -1,0 +1,80 @@
+.if-schedules td span:not(.sr-only), .if-schedules td strong { display: block; }
+.if-schedules .if-ghost { padding: 6px 0; white-space: normal; }
+.if-schedules .if-actions .if-btn { padding-inline: 10px; }
+.if-stages { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.if-stages a {
+    padding: 16px;
+    border-bottom: 3px solid var(--line);
+    color: var(--blue);
+}
+.if-stages a:hover, .if-stages [aria-current] { background: #e0edf8; border-color: var(--blue); }
+.if-stages strong { display: block; color: var(--navy); }
+.if-rubric summary { padding-block: 12px; color: var(--blue); font-weight: 600; cursor: pointer; }
+.if-rubric p { padding: 4px 0; }
+.if-section { background: #f1f5f9; }
+.if-question legend { font-size: 1.125rem; line-height: 1.5; font-weight: 600; color: var(--navy); }
+.if-question fieldset { min-width: 0; }
+.if-scale { display: flex; gap: 8px; margin: 12px 0 6px; }
+.if-scale label { position: relative; width: 48px; }
+.if-scale input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.if-scale span {
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    border-radius: 7px;
+    border: 1px solid #64748b;
+    color: var(--navy);
+    font-weight: 600;
+}
+.if-scale label:hover span { background: #e0edf8; }
+.if-scale input:checked + span { background: var(--navy); color: white; border-color: var(--navy); }
+.if-scale input:focus-visible + span { outline: 3px solid #174e78; outline-offset: 3px; }
+.if-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 12px;
+    padding: 14px;
+    background: white;
+    border: 1px solid var(--line);
+    border-top-color: #64748b;
+    border-radius: 8px;
+}
+.if-savebar > div:first-child { flex: 1 1 260px; }
+.if-savebar output { font-weight: 600; color: var(--navy); }
+.if-savebar progress {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    appearance: none;
+    border: 0;
+    overflow: hidden;
+}
+.if-savebar progress::-webkit-progress-bar { background: #e5edf4; }
+.if-savebar progress::-webkit-progress-value { background: #945376; }
+.if-savebar progress::-moz-progress-bar { background: #945376; }
+.if-instrument :is(input,textarea,summary,a) { scroll-margin-bottom: var(--bar-height, 160px); }
+@media (min-width: 901px) and (max-width: 1200px) {
+    .if-schedules td:last-child .if-actions { flex-direction: column; }
+    .if-schedules .if-actions .if-btn { min-width: 100px; }
+}
+@media (max-width: 900px) {
+    .if-schedules .if-ghost { justify-content: flex-end; }
+    .if-schedules td[data-label] { align-items: center; }
+}
+@media (max-width: 690px) {
+    .if-stages { grid-template-columns: 1fr; }
+    .if-stages a { padding: 10px 16px; border-bottom-width: 1px; border-left: 4px solid transparent; }
+    .if-stages a[aria-current] { border-left-color: var(--blue); }
+    .if-stages strong { display: inline; margin-right: 8px; }
+    .if-savebar { padding: 10px; gap: 10px; }
+    .if-savebar .if-actions { flex-wrap: nowrap; gap: 8px; }
+    .if-savebar .if-btn { padding: 8px 4px; flex: 1; }
+    .if-scale { gap: 5px; }
+}
+@media (max-height: 500px) {
+    .if-savebar { position: static; }
+}
+@media (forced-colors: active) {
+    .if-scale input:checked + span { border: 4px solid Highlight; }
+}

@@ -42,7 +42,7 @@ class BahanAjarController extends Controller
                 'judul' => ['required', 'string', 'max:255'],
                 'semester' => ['required', 'in:Ganjil,Genap'],
                 'tahun_ajaran' => ['required', 'string', 'max:20'],
-                'file' => ['required', 'file', 'mimes:pdf,doc,docx,ppt,pptx', 'max:5120'],
+                'file' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png,doc,docx,ppt,pptx', 'max:5120'],
             ],
             [
                 'judul.required' => 'Judul bahan ajar wajib diisi.',
@@ -51,7 +51,7 @@ class BahanAjarController extends Controller
                 'semester.in' => 'Semester harus Ganjil atau Genap.',
                 'tahun_ajaran.required' => 'Tahun ajaran wajib diisi.',
                 'file.required' => 'File bahan ajar wajib diunggah.',
-                'file.mimes' => 'Format file harus PDF, DOC, DOCX, PPT, atau PPTX.',
+                'file.mimes' => 'Format berkas harus PDF, JPG, JPEG, PNG, DOC, DOCX, PPT, atau PPTX.',
                 'file.max' => 'Ukuran file maksimal 5 MB.',
             ],
         );

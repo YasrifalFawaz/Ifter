@@ -34,6 +34,9 @@ Thumbs.db
 !/tests/Feature/RekapGuruTest.php
 !/tests/Feature/LaporanTest.php
 !/tests/Feature/ArsipTest.php
+!/tests/Feature/WorkspaceTest.php
+!/tests/Feature/SchoolModulesTest.php
+!/tests/Feature/JadwalSupervisiTest.php
 .mcp.json
 boost.json
 CLAUDE.md

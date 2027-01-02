@@ -1,45 +1,6 @@
 @extends('layouts.app')
-
 @section('title', 'Penugasan')
-
+@section('subtitle', 'Unggah bukti pelaksanaan dan periksa umpan balik kepala sekolah.')
 @section('content')
-    <div class="space-y-6">
-        @if (session('status'))
-            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                {{ session('status') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div role="alert" class="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
-                {{ session('error') }}
-            </div>
-        @endif
-
-        <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h2 class="text-base font-bold text-slate-900">Daftar Penugasan</h2>
-                    <p class="mt-0.5 text-sm text-slate-500">
-                        Unggah bukti pelaksanaan dan baca feedback Kepala Sekolah pada setiap tugas.
-                    </p>
-                </div>
-                <span class="inline-flex rounded-full bg-school-navy/10 px-3 py-1 text-xs font-semibold text-school-navy">
-                    {{ $assignments->count() }} Penugasan
-                </span>
-            </div>
-
-            @if ($assignments->isEmpty())
-                <div class="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                    Belum ada penugasan yang diberikan oleh Kepala Sekolah.
-                </div>
-            @else
-                <div class="mt-5 space-y-4">
-                    @foreach ($assignments as $assignment)
-                        @include('penugasan.assignment', ['routePrefix' => 'staff.penugasan'])
-                    @endforeach
-                </div>
-            @endif
-        </div>
-    </div>
+    @include('penugasan.list', ['routePrefix' => 'staff.penugasan'])
 @endsection

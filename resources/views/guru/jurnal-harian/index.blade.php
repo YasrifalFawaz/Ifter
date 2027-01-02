@@ -1,99 +1,33 @@
 @extends('layouts.app')
-
-@section('title', 'Jurnal Harian Guru')
-
+@section('title', 'Jurnal Harian')
+@section('subtitle', auth()->user()->name.' · Guru')
 @section('content')
-    <div class="space-y-6">
-        @if (session('status'))
-            <div role="status" class="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                {{ session('status') }}
+    @include('layouts.feedback')
+    <div class="if-grid if-records">
+        <form class="if-panel if-pad if-form" method="POST" action="{{ route('guru.jurnal-harian.store') }}" data-save>
+            @csrf
+            <h2>Catat kegiatan</h2>
+            @include('layouts.control', ['control' => ['name' => 'tanggal', 'type' => 'date', 'label' => 'Tanggal kegiatan', 'value' => today()->toDateString()]])
+            @include('layouts.control', ['control' => ['name' => 'isi_kegiatan', 'type' => 'textarea', 'label' => 'Uraian kegiatan', 'rows' => 6]])
+            <div class="if-actions">
+                <button class="if-btn" type="submit">@include('layouts.icon', ['icon' => 'save']) Simpan Jurnal</button>
             </div>
-        @endif
-
-        <div class="space-y-6">
-            {{-- Form Tambah Jurnal Harian --}}
-            <div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                    <h2 class="text-base font-bold text-slate-900">Catat Jurnal Harian</h2>
-                    <p class="mt-1 text-sm text-slate-500">
-                        Tuliskan uraian kegiatan mengajar Anda pada tanggal pelaksanaan.
-                    </p>
-
-                    <form method="POST" action="{{ route('guru.jurnal-harian.store') }}" class="mt-5 space-y-4">
-                        @csrf
-
-                        <div>
-                            <label for="tanggal" class="block text-sm font-medium text-slate-700">Tanggal</label>
-                            <input
-                                id="tanggal"
-                                name="tanggal"
-                                type="date"
-                                value="{{ old('tanggal', now()->toDateString()) }}"
-                                required
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                            >
-                            @error('tanggal')
-                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
-                            @enderror
+        </form>
+        <section class="if-panel">
+            <div class="if-row if-pad"><h2>Riwayat jurnal</h2><span>{{ $entries->count() }} entri</span></div>
+            <div class="if-history">
+                @forelse($entries as $entry)
+                    <article class="if-entry">
+                        <span class="if-avatar">@include('layouts.icon', ['icon' => 'book'])</span>
+                        <div class="min-w-0">
+                            <strong>{{ $entry->tanggal->locale('id')->isoFormat('D MMMM YYYY') }}</strong>
+                            <p class="whitespace-pre-wrap">{{ $entry->isi_kegiatan }}</p>
                         </div>
-
-                        <div>
-                            <label for="isi_kegiatan" class="block text-sm font-medium text-slate-700">Uraian Kegiatan</label>
-                            <textarea
-                                id="isi_kegiatan"
-                                name="isi_kegiatan"
-                                rows="4"
-                                required
-                                placeholder="Tuliskan kegiatan belajar mengajar atau aktivitas hari ini..."
-                                class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-school-navy focus:outline-none focus:ring-4 focus:ring-school-navy/15"
-                            >{{ old('isi_kegiatan') }}</textarea>
-                            @error('isi_kegiatan')
-                                <p class="mt-1.5 text-xs font-medium text-rose-600">{{ $message }}</p>
-                            @enderror
-                        </div>
-
-                        <button
-                            type="submit"
-                            class="inline-flex w-full items-center justify-center rounded-xl bg-school-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-school-navy-light focus:outline-none focus:ring-4 focus:ring-school-navy/25 cursor-pointer"
-                        >
-                            Simpan Jurnal
-                        </button>
-                    </form>
-                </div>
+                    </article>
+                @empty
+                    <p class="if-entry">Belum ada jurnal. Isi tanggal dan uraian kegiatan untuk membuat entri pertama.</p>
+                @endforelse
             </div>
-
-            {{-- Daftar Jurnal Harian Pribadi --}}
-            <div>
-                <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h2 class="text-base font-bold text-slate-900">Riwayat Jurnal Harian</h2>
-                            <p class="mt-0.5 text-sm text-slate-500">Daftar jurnal harian yang Anda catat.</p>
-                        </div>
-                        <span class="inline-flex rounded-full bg-school-navy/10 px-3 py-1 text-xs font-semibold text-school-navy">
-                            {{ $entries->count() }} Jurnal
-                        </span>
-                    </div>
-
-                    @if ($entries->isEmpty())
-                        <div class="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center text-sm text-slate-500">
-                            Belum ada jurnal harian yang tersimpan.
-                        </div>
-                    @else
-                        <div class="mt-5 space-y-4">
-                            @foreach ($entries as $entry)
-                                <article class="rounded-xl border border-slate-200 p-4">
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-school-navy">
-                                        {{ $entry->tanggal->format('d/m/Y') }}
-                                    </p>
-
-                                    <p class="mt-2 text-sm leading-relaxed text-slate-700">{{ $entry->isi_kegiatan }}</p>
-                                </article>
-                            @endforeach
-                        </div>
-                    @endif
-                </div>
-            </div>
-        </div>
+        </section>
     </div>
 @endsection

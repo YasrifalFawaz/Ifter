@@ -1,47 +1,47 @@
 @extends('layouts.app')
 @section('title','Arsip Sekolah')
 @section('content')
-<div class="space-y-5">
-    @if($errors->any())<p role="alert" class="rounded-xl bg-red-50 p-4 text-red-800">{{ $errors->first() }}</p>@endif
-    <div class="flex flex-wrap items-center justify-between gap-3">
+<div class="if-panel if-archive">
+    @if($errors->any())<p role="alert" class="if-error">{{ $errors->first() }}</p>@endif
+    <div class="if-pad">
         <div>
-            <h2 class="text-xl font-bold text-school-navy">Arsip per tahun ajaran</h2>
-            <p class="mt-1 text-sm text-slate-600">Arsip aktif mengikuti data terbaru. Finalisasi menyimpan salinan tetap untuk audit.</p>
+            <h2>Arsip per tahun ajaran</h2>
+            <p>Arsip aktif mengikuti data terbaru. Finalisasi menyimpan salinan tetap untuk audit.</p>
         </div>
     </div>
-    <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-2xs">
-        <table class="w-full text-left text-sm text-slate-700">
+    <div>
+        <table class="if-table if-years">
             <caption class="sr-only">Arsip per tahun ajaran dan semester</caption>
-            <thead class="bg-slate-50 text-slate-600">
+            <thead>
                 <tr>
                     @foreach(['Tahun ajaran','Semester','Jumlah dokumen','Status','Aksi'] as $label)
-                        <th scope="col" class="whitespace-nowrap p-3">{{ $label }}</th>
+                        <th scope="col">{{ $label }}</th>
                     @endforeach
                 </tr>
             </thead>
             @forelse($years as $year=>$cards)
-                <tbody class="border-t border-slate-200">
+                <tbody>
                     @foreach($cards as $term=>$card)
-                        <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50">
+                        <tr>
                             @if($loop->first)
-                                <th rowspan="{{ count($cards) }}" scope="rowgroup" class="whitespace-nowrap border-r border-slate-100 p-3 text-school-navy">
-                                    {{ $year }}
+                                <th rowspan="{{ count($cards) }}" scope="rowgroup">
+                                    <div>{{ $year }}</div>
                                     @if(collect($cards)->sum('count'))
-                                        <a class="mt-1 block text-xs font-semibold text-school-crimson hover:underline" href="{{ route('kepsek.arsip.zip',['tahun_ajaran'=>$year,'semester'=>'semua']) }}">Unduh ZIP tahun ajaran</a>
+                                        <a class="if-btn if-secondary" href="{{ route('kepsek.arsip.zip',['tahun_ajaran'=>$year,'semester'=>'semua']) }}">@include('layouts.icon', ['icon' => 'download']) Unduh ZIP tahun ajaran</a>
                                     @endif
                                 </th>
                             @endif
-                            <th scope="row" class="p-3 font-medium">{{ $term }}</th>
-                            <td class="whitespace-nowrap p-3 tabular-nums">{{ $card['available']?$card['count'].' dokumen':'Belum ada dokumen' }}</td>
-                            <td class="p-3">
+                            <th scope="row">{{ $term }}</th>
+                            <td data-label="Jumlah">{{ $card['available']?$card['count'].' dokumen':'Belum ada dokumen' }}</td>
+                            <td data-label="Status">
                                 @if($card['available'])
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold {{ $card['final']?'bg-emerald-50 text-emerald-800':'bg-blue-50 text-blue-800' }}">{{ $card['final']?'Final · V'.$card['final']->versi:'Aktif' }}</span>
+                                    <div class="if-actions">
+                                        <span class="if-state {{ $card['final'] ? 'is-done' : '' }}">{{ $card['final']?'Final · V'.$card['final']->versi:'Aktif' }}</span>
                                         @if($card['final'])
                                             @if($comparisons[$card['final']->id] === true)
-                                                <a class="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 hover:underline" href="{{ route('kepsek.arsip.prepare',['tahun_ajaran'=>$year,'semester'=>$term]) }}">Ada perubahan →</a>
+                                                <a class="if-btn if-ghost" href="{{ route('kepsek.arsip.prepare',['tahun_ajaran'=>$year,'semester'=>$term]) }}">Ada perubahan @include('layouts.icon', ['icon' => 'right'])</a>
                                             @elseif($comparisons[$card['final']->id] === null)
-                                                <span class="text-xs text-slate-600">Perubahan belum dapat diperiksa</span>
+                                                <span>Perubahan belum dapat diperiksa</span>
                                             @endif
                                         @endif
                                     </div>
@@ -49,9 +49,9 @@
                                     —
                                 @endif
                             </td>
-                            <td class="whitespace-nowrap p-3">
+                            <td>
                                 @if($card['available'])
-                                    <a class="font-semibold text-school-navy hover:underline" href="{{ route('kepsek.arsip.semester',['tahun_ajaran'=>$year,'semester'=>$term]) }}">Buka semester →</a>
+                                    <a class="if-btn if-soft" href="{{ route('kepsek.arsip.semester',['tahun_ajaran'=>$year,'semester'=>$term]) }}">Buka semester @include('layouts.icon', ['icon' => 'right'])</a>
                                 @else
                                     —
                                 @endif
@@ -60,7 +60,7 @@
                     @endforeach
                 </tbody>
             @empty
-                <tbody><tr><td colspan="5" class="p-6 text-center text-slate-500">Belum ada data sekolah. Semester akan muncul saat dokumen tersedia.</td></tr></tbody>
+                <tbody><tr><td colspan="5">Belum ada data sekolah. Semester akan muncul saat dokumen tersedia.</td></tr></tbody>
             @endforelse
         </table>
     </div>

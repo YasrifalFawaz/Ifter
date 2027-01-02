@@ -1,85 +1,12 @@
-@php
-    $isModule = fn (string $name): bool => request()->routeIs('kepsek.module') && request()->route('module') === $name;
-@endphp
-
-<p class="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-    Menu Kepala Sekolah
-</p>
-
-<a
-    href="{{ route('kepsek.dashboard') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.dashboard') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Dashboard</span>
-</a>
-
-<a
-    href="{{ route('kepsek.presensi.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.presensi.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Presensi Saya</span>
-</a>
-
-<a
-    href="{{ route('pegawai.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('pegawai.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Data Pegawai</span>
-</a>
-
-<p class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-    Program &amp; Jadwal
-</p>
-
-<a
-    href="{{ route('jadwal-supervisi.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('jadwal-supervisi.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Jadwal Supervisi</span>
-</a>
-
-<a
-    href="{{ route('penugasan.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('penugasan.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Penugasan</span>
-</a>
-
-<p class="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-    Supervisi &amp; Audit
-</p>
-
-<a
-    href="{{ route('kepsek.pelaksanaan-supel.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.pelaksanaan-supel.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Pelaksanaan Supel</span>
-</a>
-
-<a
-    href="{{ route('kepsek.dokumen-guru.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.dokumen-guru.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Dokumen Guru</span>
-</a>
-
-<a
-    href="{{ route('kepsek.anekdot.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.anekdot.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Catatan Anekdot</span>
-</a>
-
-<a
-    href="{{ route('kepsek.rekap.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.rekap.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Rekap &amp; Laporan</span>
-</a>
-
-<a
-    href="{{ route('kepsek.arsip.index') }}"
-    class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition {{ request()->routeIs('kepsek.arsip.*') ? 'bg-white/15 text-white' : 'text-slate-300 hover:bg-white/10 hover:text-white' }}"
->
-    <span>Arsip</span>
-</a>
+@include('layouts.nav-link', ['destination' => 'kepsek.dashboard', 'pattern' => 'kepsek.dashboard', 'icon' => 'home', 'label' => 'Beranda'])
+@include('layouts.nav-link', ['destination' => 'kepsek.presensi.index', 'pattern' => 'kepsek.presensi.*', 'icon' => 'calendar', 'label' => 'Presensi Saya'])
+@include('layouts.nav-link', ['destination' => 'pegawai.index', 'pattern' => 'pegawai.*', 'icon' => 'users', 'label' => 'Data Pegawai'])
+<p>Program dan jadwal</p>
+@include('layouts.nav-link', ['destination' => 'jadwal-supervisi.index', 'pattern' => 'jadwal-supervisi.*', 'icon' => 'calendar', 'label' => 'Jadwal Supervisi'])
+@include('layouts.nav-link', ['destination' => 'penugasan.index', 'pattern' => 'penugasan.*', 'icon' => 'tasks', 'label' => 'Penugasan'])
+<p>Supervisi dan audit</p>
+@include('layouts.nav-link', ['destination' => 'kepsek.pelaksanaan-supel.index', 'pattern' => 'kepsek.pelaksanaan-supel.*', 'icon' => 'tasks', 'label' => 'Pelaksanaan Supel'])
+@include('layouts.nav-link', ['destination' => 'kepsek.dokumen-guru.index', 'pattern' => 'kepsek.dokumen-guru.*', 'icon' => 'folder', 'label' => 'Dokumen Guru'])
+@include('layouts.nav-link', ['destination' => 'kepsek.anekdot.index', 'pattern' => 'kepsek.anekdot.*', 'icon' => 'note', 'label' => 'Catatan Anekdot'])
+@include('layouts.nav-link', ['destination' => 'kepsek.rekap.index', 'pattern' => 'kepsek.rekap.*', 'icon' => 'report', 'label' => 'Rekap & Laporan'])
+@include('layouts.nav-link', ['destination' => 'kepsek.arsip.index', 'pattern' => 'kepsek.arsip.*', 'icon' => 'archive', 'label' => 'Arsip'])

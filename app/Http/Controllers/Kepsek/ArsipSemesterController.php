@@ -148,6 +148,16 @@ class ArsipSemesterController extends Controller
         return view('kepsek.arsip.semester', compact('scope', 'history', 'final', 'changed', 'groups', 'formats', 'total', 'rows', 'category', 'warnings'));
     }
 
+    private function previewType(string $format): string
+    {
+        return match ($format) {
+            'pdf' => 'application/pdf',
+            'jpg', 'jpeg' => 'image/jpeg',
+            'png' => 'image/png',
+            default => abort(404),
+        };
+    }
+
     public function file(Request $request, string $key, string $action, RekapExport $export): Response
     {
         $scope = $this->scope($request);
@@ -156,9 +166,8 @@ class ArsipSemesterController extends Controller
         $item = $items[$key] ?? abort(404);
         $meta = $item['meta'];
         $inline = $action === 'lihat';
-        abort_if($inline && $meta['format'] !== 'pdf', 404);
         $name = Str::slug($meta['nama_dokumen'].' '.$meta['nama_pegawai']).'.'.$meta['format'];
-        $headers = ['Content-Type' => $inline ? 'application/pdf' : 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'];
+        $headers = ['Content-Type' => $inline ? $this->previewType($meta['format']) : 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store'];
         if (isset($item['path'])) {
             $response = response()->download($item['path'], $name, $headers, $inline ? 'inline' : 'attachment');
         } else {
@@ -293,10 +302,10 @@ class ArsipSemesterController extends Controller
         abort_unless($versi->memberships()->exists(), 404);
         $path = $this->storage->verified($versi);
         $preview = $action === 'lihat';
-        abort_if($preview && $versi->format !== 'pdf', 404);
+        $contentType = $preview ? $this->previewType($versi->format) : 'application/octet-stream';
         AuditLog::record('arsip.'.$action, $versi);
         $name = Str::slug($versi->metadata['nama_dokumen']).'-v'.$versi->versi.'.'.$versi->format;
 
-        return response()->download($path, $name, ['Content-Type' => $preview ? 'application/pdf' : 'application/octet-stream', 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store', 'Content-Security-Policy' => 'sandbox'], $preview ? 'inline' : 'attachment');
+        return response()->download($path, $name, ['Content-Type' => $contentType, 'X-Content-Type-Options' => 'nosniff', 'Cache-Control' => 'private, no-store', 'Content-Security-Policy' => 'sandbox'], $preview ? 'inline' : 'attachment');
     }
 }
